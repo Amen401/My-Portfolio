@@ -23,7 +23,7 @@ export function NotFound() {
           to="/projects"
           className="inline-flex h-10 items-center rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-elevated)]"
         >
-          Browse Work
+          Browse Projects
         </Link>
       </div>
     </div>

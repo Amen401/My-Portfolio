@@ -1,23 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, X } from 'lucide-react';
+import { ArrowUp, Menu, X } from 'lucide-react';
 import { useProfile } from '../../contexts/ProfileContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
 import { getSafeHttpUrl, getSafeMailto } from '../../lib/url';
-import { BrandMark } from '../ui/Primitives';
+import { BrandMark, CopyButton } from '../ui/Primitives';
+import { EmailIcon, GitHubIcon, LinkedInIcon, TelegramIcon, WebsiteIcon } from '../ui/SocialIcons';
 import { ScrollProgressBar } from '../ui/MotionPrimitives';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
-  { to: '/projects', label: 'Work', end: false },
+  { to: '/projects', label: 'Projects', end: false },
   { to: '/contact', label: 'Contact', end: false },
 ];
 
 export function PublicLayout() {
   const { profile } = useProfile();
   const { isAuthenticated } = useAuth();
+  const { showToast } = useToast();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
 
@@ -29,13 +32,21 @@ export function PublicLayout() {
   const adminHref = isAuthenticated ? '/admin/dashboard' : '/admin/login';
   const adminLabel = isAuthenticated ? 'Dashboard' : 'Admin';
 
-  const socialLinks = [
-    profile?.github ? { label: 'GitHub', href: getSafeHttpUrl(profile.github) } : null,
-    profile?.linkedin ? { label: 'LinkedIn', href: getSafeHttpUrl(profile.linkedin) } : null,
-    profile?.telegram ? { label: 'Telegram', href: getSafeHttpUrl(profile.telegram) } : null,
-    profile?.website ? { label: 'Website', href: getSafeHttpUrl(profile.website) } : null,
-    profile?.contactEmail ? { label: 'Email', href: getSafeMailto(profile.contactEmail) } : null,
-  ].filter((item): item is { label: string; href: string } => Boolean(item?.href));
+  const socialLinks: Array<{ label: string; href: string; icon: ReactNode }> = [];
+  const githubHref = getSafeHttpUrl(profile?.github);
+  const linkedinHref = getSafeHttpUrl(profile?.linkedin);
+  const telegramHref = getSafeHttpUrl(profile?.telegram);
+  const websiteHref = getSafeHttpUrl(profile?.website);
+  const emailHref = getSafeMailto(profile?.contactEmail);
+  if (githubHref) socialLinks.push({ label: 'GitHub', href: githubHref, icon: <GitHubIcon className="h-3.5 w-3.5" /> });
+  if (linkedinHref) socialLinks.push({ label: 'LinkedIn', href: linkedinHref, icon: <LinkedInIcon className="h-3.5 w-3.5" /> });
+  if (telegramHref) socialLinks.push({ label: 'Telegram', href: telegramHref, icon: <TelegramIcon className="h-3.5 w-3.5" /> });
+  if (websiteHref) socialLinks.push({ label: 'Website', href: websiteHref, icon: <WebsiteIcon className="h-3.5 w-3.5" /> });
+  if (emailHref) socialLinks.push({ label: 'Email', href: emailHref, icon: <EmailIcon className="h-3.5 w-3.5" /> });
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
@@ -48,10 +59,10 @@ export function PublicLayout() {
       <div className="grain-overlay" aria-hidden="true" />
       <ScrollProgressBar />
 
-      {/* Floating translucent navigation bar with sliding layoutId pill */}
+      {/* Floating translucent navigation bar */}
       <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
         <div
-          className="mx-auto flex h-[54px] max-w-[1160px] items-center justify-between gap-4 rounded-[14px] border border-[var(--border)] bg-[var(--glass-bg)] px-4 backdrop-blur-xl sm:px-5"
+          className="mx-auto flex h-[52px] max-w-[1160px] items-center justify-between gap-4 rounded-[12px] border border-[var(--border)] bg-[var(--glass-bg)] px-4 backdrop-blur-xl sm:px-5"
           style={{ boxShadow: 'var(--shadow-float)' }}
         >
           <Link to="/" className="min-w-0">
@@ -129,7 +140,7 @@ export function PublicLayout() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-              className="mx-4 mt-[76px] rounded-[14px] border border-[var(--border-strong)] bg-[var(--surface)] p-3 shadow-2xl"
+              className="mx-4 mt-[74px] rounded-[12px] border border-[var(--border-strong)] bg-[var(--surface)] p-3 shadow-2xl"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex flex-col gap-1">
@@ -175,37 +186,79 @@ export function PublicLayout() {
         </AnimatePresence>
       </main>
 
-      {/* Architectural footer */}
-      <footer className="relative z-10 mt-12 border-t border-[var(--border)]">
-        <div className="mx-auto flex max-w-[1160px] flex-col justify-between gap-6 px-5 py-10 sm:flex-row sm:items-center sm:px-6">
-          <div className="space-y-1">
-            <BrandMark name={ownerName} />
-            <p className="font-mono text-[11px] text-[var(--subtle)]">
-              © {new Date().getFullYear()} {ownerName} · Engineered with React, Express &amp; PostgreSQL
-            </p>
+      {/* Redesigned balanced 3-column editorial footer */}
+      <footer className="relative z-10 mt-10 border-t border-[var(--border)] bg-[var(--surface)]/55">
+        <div className="mx-auto max-w-[1160px] px-5 pt-10 pb-6 sm:px-6">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.9fr)]">
+            <div className="space-y-2.5">
+              <BrandMark name={ownerName} />
+              <p className="max-w-xs text-[12.5px] leading-relaxed text-[var(--muted)]">
+                {profile?.profession || 'Full-Stack Software Engineer'} building reliable web systems, clean APIs, and refined interfaces.
+              </p>
+              <div className="inline-flex items-center gap-2 font-mono text-[10.5px] text-[var(--subtle)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--done)]" aria-hidden="true" />
+                <span>Available for opportunities{profile?.address ? ` · ${profile.address}` : ''}</span>
+              </div>
+            </div>
+
+            <div>
+              <div className="eyebrow mb-3">Navigation</div>
+              <ul className="space-y-2 text-[13px] text-[var(--muted)]">
+                {NAV_ITEMS.map((item) => (
+                  <li key={item.to}>
+                    <Link to={item.to} className="transition-colors hover:text-[var(--text)]">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link to={adminHref} className="transition-colors hover:text-[var(--text)]">
+                    {adminLabel}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <div className="eyebrow mb-3">Connect</div>
+              {socialLinks.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {socialLinks.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target={link.href.startsWith('http') ? '_blank' : undefined}
+                      rel={link.href.startsWith('http') ? 'noreferrer noopener' : undefined}
+                      aria-label={link.label}
+                      title={link.label}
+                      className="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    >
+                      {link.icon}
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+              {profile?.contactEmail ? (
+                <div className="mt-3">
+                  <CopyButton
+                    text={profile.contactEmail}
+                    onCopied={() => showToast('Email copied to clipboard.', 'success')}
+                  />
+                </div>
+              ) : null}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-[var(--muted)]">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="transition-colors hover:text-[var(--text)]"
-              >
-                {item.label}
-              </Link>
-            ))}
-            {socialLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.href.startsWith('http') ? '_blank' : undefined}
-                rel={link.href.startsWith('http') ? 'noreferrer noopener' : undefined}
-                className="font-mono text-[11px] text-[var(--subtle)] transition-colors hover:text-[var(--accent)]"
-              >
-                {link.label}
-              </a>
-            ))}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5 font-mono text-[11px] text-[var(--subtle)]">
+            <span>© {new Date().getFullYear()} {ownerName} · React, Express &amp; PostgreSQL</span>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex cursor-pointer items-center gap-1 text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+            >
+              Back to top
+              <ArrowUp className="h-3 w-3" />
+            </button>
           </div>
         </div>
       </footer>

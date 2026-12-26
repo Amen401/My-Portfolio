@@ -10,12 +10,103 @@ interface ProjectCardProps {
   project: Project;
   index?: number;
   spotlight?: boolean;
+  compact?: boolean;
 }
 
-export function ProjectCard({ project, index, spotlight = false }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  index,
+  spotlight = false,
+  compact = false,
+}: ProjectCardProps) {
   const liveUrl = getSafeHttpUrl(project.liveLink);
   const githubUrl = getSafeHttpUrl(project.githubLink);
   const indexLabel = typeof index === 'number' ? String(index + 1).padStart(2, '0') : undefined;
+
+  if (compact) {
+    return (
+      <SpotlightPanel className="group panel panel-interactive h-full">
+        <article className="relative z-10 flex h-full flex-col p-3.5">
+          <Link to={`/projects/${project.id}`} className="block">
+            <ProjectThumb
+              imageUrl={project.imageUrl}
+              title={project.title}
+              indexLabel={indexLabel ? `NO. ${indexLabel}` : undefined}
+              aspectClass="aspect-[16/9]"
+            />
+          </Link>
+
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {indexLabel ? (
+                <span className="font-mono text-[10px] font-medium text-[var(--accent)]">
+                  {indexLabel}
+                </span>
+              ) : null}
+              <StatusPill status={project.status} />
+            </div>
+            <span className="font-mono text-[10px] text-[var(--subtle)]">{shortId(project.id)}</span>
+          </div>
+
+          <Link to={`/projects/${project.id}`} className="mt-2 block">
+            <h3 className="line-clamp-1 font-display text-[15px] font-semibold tracking-[-0.02em] text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+              {project.title}
+            </h3>
+          </Link>
+
+          <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[var(--muted)]">
+            {project.description}
+          </p>
+
+          {project.techStack.length > 0 ? (
+            <div className="mt-2.5 flex flex-wrap gap-1">
+              {project.techStack.slice(0, 3).map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-[6px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--muted)]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="mt-auto pt-3">
+            <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2.5">
+              <Link to={`/projects/${project.id}`} className="editorial-link text-[12px]">
+                Details
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+              <div className="flex items-center gap-2.5 font-mono text-[10.5px] text-[var(--muted)]">
+                {githubUrl ? (
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-0.5 hover:text-[var(--accent)]"
+                  >
+                    Code
+                    <ArrowUpRight className="h-2.5 w-2.5" />
+                  </a>
+                ) : null}
+                {liveUrl ? (
+                  <a
+                    href={liveUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-0.5 hover:text-[var(--accent)]"
+                  >
+                    Live
+                    <ArrowUpRight className="h-2.5 w-2.5" />
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </article>
+      </SpotlightPanel>
+    );
+  }
 
   if (spotlight) {
     return (

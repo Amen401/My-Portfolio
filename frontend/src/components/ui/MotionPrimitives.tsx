@@ -2,22 +2,40 @@ import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from '
 import { motion, useInView, useScroll, useSpring, useReducedMotion } from 'motion/react';
 
 /**
- * Razor-thin 2px scroll-linked progress hairline pinned at viewport top.
+ * Refined 2px scroll-linked progress hairline that gently appears once scrolling begins.
  */
 export function ScrollProgressBar() {
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress, scrollY } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 34,
+    stiffness: 200,
+    damping: 32,
     restDelta: 0.001,
   });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    return scrollY.on('change', (latest) => {
+      setVisible(latest > 16);
+    });
+  }, [scrollY]);
 
   return (
     <motion.div
       aria-hidden="true"
-      style={{ scaleX, transformOrigin: '0% 50%' }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-[var(--accent)]"
-    />
+      initial={false}
+      animate={{ opacity: visible ? 1 : 0 }}
+      transition={{ duration: 0.2 }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-[var(--border)]"
+    >
+      <motion.div
+        style={{
+          scaleX,
+          transformOrigin: '0% 50%',
+          background: 'linear-gradient(90deg, var(--accent) 0%, var(--done) 100%)',
+        }}
+        className="h-full w-full"
+      />
+    </motion.div>
   );
 }
 

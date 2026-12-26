@@ -286,7 +286,7 @@ export function ManageProjects() {
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-[14px] border border-[var(--border)] bg-[var(--surface)]">
+        <div className="overflow-x-auto rounded-[12px] border border-[var(--border)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface-elevated)]/60 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--subtle)]">

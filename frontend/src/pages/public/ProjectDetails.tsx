@@ -173,11 +173,11 @@ export function ProjectDetails() {
       </div>
 
       {imageSrc ? (
-        <div className="mb-12 overflow-hidden rounded-[16px] border border-[var(--border-strong)] bg-[var(--surface)] p-2">
+        <div className="mb-12 overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-2">
           <img
             src={imageSrc}
             alt={project.title}
-            className="aspect-[16/9] w-full rounded-[10px] object-cover"
+            className="aspect-[16/9] w-full rounded-[8px] object-cover"
           />
         </div>
       ) : null}

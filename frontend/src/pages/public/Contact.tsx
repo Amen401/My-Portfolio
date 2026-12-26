@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowRight, CheckCircle2, Globe, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowRight, ArrowUpRight, CheckCircle2, MapPin, Phone } from 'lucide-react';
 import { useProfile } from '../../contexts/ProfileContext';
 import { useToast } from '../../contexts/ToastContext';
 import { apiRequest } from '../../lib/api';
 import { getSafeHttpUrl, getSafeMailto, getSafeTel } from '../../lib/url';
 import { Button, CopyButton, inputClass, textareaClass } from '../../components/ui/Primitives';
+import { EmailIcon, GitHubIcon, LinkedInIcon, TelegramIcon, WebsiteIcon } from '../../components/ui/SocialIcons';
 
 interface FormErrors {
   name?: string;
@@ -70,44 +71,51 @@ export function Contact() {
 
   const safeEmail = getSafeMailto(profile?.contactEmail);
   const safePhone = getSafeTel(profile?.phone);
-  const channels = [
-    safeEmail ? { label: 'EMAIL', value: profile!.contactEmail, href: safeEmail, icon: Mail } : null,
-    safePhone ? { label: 'PHONE', value: profile!.phone, href: safePhone, icon: Phone } : null,
-    profile?.address ? { label: 'LOCATION', value: profile.address, href: null, icon: MapPin } : null,
-    profile?.github && getSafeHttpUrl(profile.github)
-      ? { label: 'GITHUB', value: 'GitHub Profile', href: getSafeHttpUrl(profile.github), icon: Globe }
-      : null,
-    profile?.linkedin && getSafeHttpUrl(profile.linkedin)
-      ? { label: 'LINKEDIN', value: 'LinkedIn Profile', href: getSafeHttpUrl(profile.linkedin), icon: Globe }
-      : null,
-    profile?.telegram && getSafeHttpUrl(profile.telegram)
-      ? { label: 'TELEGRAM', value: 'Telegram', href: getSafeHttpUrl(profile.telegram), icon: Send }
-      : null,
-    profile?.website && getSafeHttpUrl(profile.website)
-      ? { label: 'WEBSITE', value: profile.website, href: getSafeHttpUrl(profile.website), icon: Globe }
-      : null,
-  ].filter(Boolean) as Array<{
+  const channels: Array<{
     label: string;
     value: string;
     href: string | null;
-    icon: typeof Mail;
-  }>;
+    icon: ReactNode;
+  }> = [];
+
+  if (safeEmail && profile?.contactEmail) {
+    channels.push({ label: 'Email', value: profile.contactEmail, href: safeEmail, icon: <EmailIcon className="h-3.5 w-3.5" /> });
+  }
+  if (safePhone && profile?.phone) {
+    channels.push({ label: 'Phone', value: profile.phone, href: safePhone, icon: <Phone className="h-3.5 w-3.5" /> });
+  }
+  if (profile?.address) {
+    channels.push({ label: 'Location', value: profile.address, href: null, icon: <MapPin className="h-3.5 w-3.5" /> });
+  }
+  if (getSafeHttpUrl(profile?.github)) {
+    channels.push({ label: 'GitHub', value: 'View repositories', href: getSafeHttpUrl(profile?.github), icon: <GitHubIcon className="h-3.5 w-3.5" /> });
+  }
+  if (getSafeHttpUrl(profile?.linkedin)) {
+    channels.push({ label: 'LinkedIn', value: 'Connect on LinkedIn', href: getSafeHttpUrl(profile?.linkedin), icon: <LinkedInIcon className="h-3.5 w-3.5" /> });
+  }
+  if (getSafeHttpUrl(profile?.telegram)) {
+    channels.push({ label: 'Telegram', value: 'Message directly', href: getSafeHttpUrl(profile?.telegram), icon: <TelegramIcon className="h-3.5 w-3.5" /> });
+  }
+  if (getSafeHttpUrl(profile?.website)) {
+    channels.push({ label: 'Website', value: 'Personal site', href: getSafeHttpUrl(profile?.website), icon: <WebsiteIcon className="h-3.5 w-3.5" /> });
+  }
 
   return (
-    <div className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6 sm:py-16">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
-        <div className="flex flex-col justify-between gap-8">
+    <div className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6 sm:py-12">
+      <div className="overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-sm lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+        {/* Left tonal panel with compact 2-column channel grid */}
+        <div className="flex flex-col justify-between gap-7 border-b border-[var(--border)] bg-[var(--surface-elevated)]/55 p-6 sm:p-8 lg:border-b-0 lg:border-r">
           <div>
             <span className="eyebrow">Contact</span>
-            <h1 className="font-display mt-2 text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.06] tracking-[-0.04em]">
+            <h1 className="font-display mt-2 text-[clamp(1.75rem,3vw,2.35rem)] font-bold leading-[1.08] tracking-[-0.035em]">
               Let&apos;s build something reliable.
             </h1>
-            <p className="mt-4 max-w-md text-[14.5px] leading-[1.65] text-[var(--muted)]">
-              Have a product idea, engineering role, or collaboration in mind? Send a message directly or reach out through any public channel below.
+            <p className="mt-3 max-w-md text-[13.5px] leading-relaxed text-[var(--muted)]">
+              Have a product idea, engineering role, or technical collaboration in mind? Send a message or reach out directly.
             </p>
 
             {profile?.contactEmail ? (
-              <div className="mt-6">
+              <div className="mt-5">
                 <CopyButton
                   text={profile.contactEmail}
                   onCopied={() => showToast('Email copied to clipboard.', 'success')}
@@ -116,31 +124,43 @@ export function Contact() {
             ) : null}
 
             {channels.length > 0 ? (
-              <div className="mt-8 divide-y divide-[var(--border)] border-t border-[var(--border)]">
+              <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
                 {channels.map((channel) => {
-                  const Icon = channel.icon;
-                  return (
-                    <div key={channel.label} className="flex items-center gap-3.5 py-3.5 text-[13px]">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]">
-                        <Icon className="h-3.5 w-3.5" />
+                  const content = (
+                    <>
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]">
+                        {channel.icon}
                       </span>
-                      <div className="min-w-0">
-                        <div className="font-mono text-[10px] tracking-[0.06em] text-[var(--subtle)]">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[var(--subtle)]">
                           {channel.label}
                         </div>
-                        {channel.href ? (
-                          <a
-                            href={channel.href}
-                            target={channel.href.startsWith('http') ? '_blank' : undefined}
-                            rel={channel.href.startsWith('http') ? 'noreferrer noopener' : undefined}
-                            className="block truncate font-medium transition-colors hover:text-[var(--accent)]"
-                          >
-                            {channel.value}
-                          </a>
-                        ) : (
-                          <div className="truncate font-medium">{channel.value}</div>
-                        )}
+                        <div className="truncate text-[12px] font-medium text-[var(--text)]">
+                          {channel.value}
+                        </div>
                       </div>
+                      {channel.href?.startsWith('http') ? (
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--subtle)] transition-colors group-hover:text-[var(--accent)]" />
+                      ) : null}
+                    </>
+                  );
+
+                  return channel.href ? (
+                    <a
+                      key={channel.label}
+                      href={channel.href}
+                      target={channel.href.startsWith('http') ? '_blank' : undefined}
+                      rel={channel.href.startsWith('http') ? 'noreferrer noopener' : undefined}
+                      className="group flex items-center gap-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-2.5 transition-colors hover:border-[var(--border-strong)]"
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <div
+                      key={channel.label}
+                      className="flex items-center gap-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-2.5"
+                    >
+                      {content}
                     </div>
                   );
                 })}
@@ -148,19 +168,21 @@ export function Contact() {
             ) : null}
           </div>
 
-          <p className="font-mono text-[11px] text-[var(--subtle)]">
-            Typically responds within 24 hours.
-          </p>
+          <div className="flex items-center gap-2 font-mono text-[11px] text-[var(--subtle)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--done)]" aria-hidden="true" />
+            <span>Typically replies within 24 hours.</span>
+          </div>
         </div>
 
-        <div className="panel p-6 sm:p-8">
+        {/* Right inquiry form */}
+        <div className="p-6 sm:p-8">
           {submitted ? (
-            <div className="flex min-h-[340px] flex-col items-start justify-center gap-3.5">
-              <span className="grid h-12 w-12 place-items-center rounded-[12px] bg-[var(--done-soft)] text-[var(--done)]">
-                <CheckCircle2 className="h-6 w-6" />
+            <div className="flex h-full min-h-[320px] flex-col items-start justify-center gap-3">
+              <span className="grid h-11 w-11 place-items-center rounded-[10px] bg-[var(--done-soft)] text-[var(--done)]">
+                <CheckCircle2 className="h-5 w-5" />
               </span>
-              <h2 className="font-display text-[22px] font-semibold">Inquiry sent</h2>
-              <p className="max-w-md text-[14px] leading-relaxed text-[var(--muted)]">
+              <h2 className="font-display text-[20px] font-semibold">Inquiry sent</h2>
+              <p className="max-w-md text-[13.5px] leading-relaxed text-[var(--muted)]">
                 Your message has been saved securely.
                 {emailSent === false
                   ? ' Email notification is currently offline, so it is safely queued in the inbox.'
@@ -173,11 +195,11 @@ export function Contact() {
           ) : (
             <form onSubmit={handleSubmit} noValidate>
               <span className="eyebrow">Direct Inquiry</span>
-              <h2 className="font-display mt-1.5 mb-6 text-[20px] font-semibold tracking-[-0.025em]">
+              <h2 className="font-display mt-1 mb-5 text-[18px] font-semibold tracking-[-0.025em]">
                 Send a message
               </h2>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="contact-name" className="text-[12px] font-medium text-[var(--muted)]">
                     Name

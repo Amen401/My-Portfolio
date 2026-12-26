@@ -102,7 +102,7 @@ export function Projects() {
         <div>
           <span className="eyebrow">Archive</span>
           <h1 className="font-display mt-2 text-[clamp(2rem,4vw,3rem)] font-bold leading-none tracking-[-0.04em]">
-            Selected work
+            Projects
           </h1>
           <p className="mt-2.5 max-w-xl text-[14px] text-[var(--muted)]">
             Browse engineering projects, filter by lifecycle status or technology, and dive into full case studies.
@@ -281,7 +281,7 @@ export function Projects() {
           ))}
         </div>
       ) : (
-        <div className="anim-fade-in overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface)]">
+        <div className="anim-fade-in overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)]">
           <div className="hidden grid-cols-[44px_minmax(0,1.4fr)_128px_minmax(0,0.7fr)_96px_20px] items-center gap-4 border-b border-[var(--border)] bg-[var(--surface-elevated)]/70 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--subtle)] md:grid">
             <span>No.</span>
             <span>Project</span>

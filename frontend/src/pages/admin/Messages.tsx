@@ -317,7 +317,7 @@ export function Messages() {
         />
       ) : (
         /* Split-pane mail client with dedicated mobile list ↔ reader view */
-        <div className="grid overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface)] lg:min-h-[540px] lg:grid-cols-[340px_minmax(0,1fr)]">
+        <div className="grid overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] lg:min-h-[540px] lg:grid-cols-[340px_minmax(0,1fr)]">
           {/* Left message list */}
           <div
             className={`divide-y divide-[var(--border)] lg:block lg:max-h-[680px] lg:overflow-y-auto lg:border-r ${
