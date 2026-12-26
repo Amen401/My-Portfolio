@@ -1,8 +1,10 @@
 # Functional Requirements Document (FRD) — Personal Portfolio Platform
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 2026-12-26  
 **Source System:** `My-Portfolio` (extracted from full codebase audit)
+
+> **UI Design Freedom Note:** Visual layout, typography, spacing, component framing, navigation style, and aesthetic direction are **not** restricted by this document. Only functional capabilities, routes, API/data contracts, security rules, accessibility (`WCAG AA+`), light/dark parity, responsiveness, and loading/empty/error states are binding requirements.
 
 ---
 

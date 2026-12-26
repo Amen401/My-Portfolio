@@ -1,0 +1,263 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   Swiss Editorial Engineer — Warm Obsidian Dark + Gallery Paper Light
+   3 Fonts: Space Grotesk (display) · Inter (body) · JetBrains Mono (index)
+   ============================================================================ */
+:root {
+  color-scheme: light;
+  --bg: #eff1f4;
+  --surface: #ffffff;
+  --surface-elevated: #e5e8ee;
+  --border: rgba(15, 23, 42, 0.125);
+  --border-strong: rgba(15, 23, 42, 0.24);
+  --text: #161b22;
+  --muted: #475161;
+  --subtle: #566173;
+  --accent: #1d4ed8;
+  --accent-btn: #1d4ed8;
+  --accent-btn-hover: #1e40af;
+  --accent-soft: rgba(29, 78, 216, 0.12);
+  --horizon-glow: rgba(29, 78, 216, 0.06);
+  --spotlight-color: rgba(29, 78, 216, 0.075);
+  --done: #065f46;
+  --done-soft: rgba(6, 95, 70, 0.12);
+  --prog: #92400e;
+  --prog-soft: rgba(146, 64, 14, 0.12);
+  --plan: #3e4a5c;
+  --plan-soft: rgba(62, 74, 92, 0.12);
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.12);
+  --icon-plate-bg: #eef0f4;
+  --icon-plate-border: rgba(15, 23, 42, 0.12);
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --shadow-float: 0 8px 28px -14px rgba(15, 23, 42, 0.16);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-hover: 0 16px 38px -20px rgba(15, 23, 42, 0.20);
+
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg: #0f1217;
+  --surface: #161b23;
+  --surface-elevated: #1f2631;
+  --border: rgba(255, 255, 255, 0.105);
+  --border-strong: rgba(255, 255, 255, 0.21);
+  --text: #e6eaf0;
+  --muted: #a7b0be;
+  --subtle: #8893a5;
+  --accent: #6a9bf7;
+  --accent-btn: #2563eb;
+  --accent-btn-hover: #1d4ed8;
+  --accent-soft: rgba(106, 155, 247, 0.12);
+  --horizon-glow: rgba(106, 155, 247, 0.10);
+  --spotlight-color: rgba(106, 155, 247, 0.12);
+  --done: #34d399;
+  --done-soft: rgba(52, 211, 153, 0.12);
+  --prog: #fbbf24;
+  --prog-soft: rgba(251, 191, 36, 0.12);
+  --plan: #a3b1c6;
+  --plan-soft: rgba(163, 177, 198, 0.12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --icon-plate-bg: #eef1f5;
+  --icon-plate-border: rgba(255, 255, 255, 0.16);
+  --glass-bg: rgba(22, 27, 35, 0.84);
+  --shadow-float: 0 12px 36px -18px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-hover: 0 20px 44px -22px rgba(0, 0, 0, 0.72);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.font-mono-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--subtle);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural horizon atmosphere */
+.horizon-bg {
+  background-image:
+    radial-gradient(900px 460px at 50% -10%, var(--horizon-glow), transparent 72%);
+}
+
+/* Editorial hairline card surface */
+.panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 180ms var(--ease), box-shadow 220ms var(--ease), transform 220ms var(--ease), background-color 180ms var(--ease);
+}
+
+.panel-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-interactive:hover {
+    transform: translateY(-2px);
+  }
+
+  .anim-rise-1 { animation: riseIn 500ms var(--ease) both; }
+  .anim-rise-2 { animation: riseIn 500ms var(--ease) 70ms both; }
+  .anim-rise-3 { animation: riseIn 500ms var(--ease) 140ms both; }
+  .anim-rise-4 { animation: riseIn 500ms var(--ease) 210ms both; }
+  .anim-fade-in { animation: fadeIn 220ms var(--ease) both; }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.reveal-section {
+  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-section.reveal-pending {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.editorial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 2px;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.editorial-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-link svg {
+    transition: transform 180ms var(--ease);
+  }
+  .editorial-link:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+/* Subtle editorial noise grain overlay (physical surface tactility) */
+.grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Pointer-tracking subtle spotlight sheen (zero JS re-renders) */
+.spotlight-surface {
+  --mx: 50%;
+  --my: 50%;
+}
+
+.spotlight-surface::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    440px circle at var(--mx) var(--my),
+    var(--spotlight-color),
+    transparent 65%
+  );
+  transition: opacity 260ms var(--ease);
+}
+
+.spotlight-surface:hover::before {
+  opacity: 1;
+}
+
+/* High-contrast neutral well so dark SVG marks (Express, Linux, etc.) stay legible in both themes */
+.tech-icon-plate {
+  background-color: var(--icon-plate-bg);
+  border: 1px solid var(--icon-plate-border);
+}
+
+/* Tasteful monochrome blueprint fallback when project screenshot is absent */
+.blueprint-thumb {
+  background-color: var(--surface-elevated);
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
