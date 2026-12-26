@@ -1,7 +1,7 @@
 import { TOKEN_KEY, isTokenExpired } from './auth';
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '')
-  || 'http://localhost:5001/api';
+  || 'https://my-portfolio-2btf-chi.vercel.app/api';
 
 export class ApiError extends Error {
   public readonly status: number;
