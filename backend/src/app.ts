@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
+import * as helmetNs from 'helmet';
 import { env } from './config/env.js';
 import apiRoutes from './routes/index.js';
 import { apiLimiter } from './middlewares/rateLimiters.js';
@@ -14,6 +14,10 @@ export function createApp() {
   if (env.trustProxy !== false) {
     app.set('trust proxy', env.trustProxy);
   }
+
+  const helmet = (
+    typeof helmetNs === 'function' ? helmetNs : helmetNs.default
+  ) as typeof helmetNs.default;
 
   app.use(
     helmet({
@@ -60,3 +64,6 @@ export function createApp() {
 
   return app;
 }
+
+const app = createApp();
+export default app;
