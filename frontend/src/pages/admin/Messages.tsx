@@ -21,10 +21,11 @@ import {
   ErrorState,
   SkeletonBlock,
   StatusPill,
-  inputBaseClass,
   inputClass,
   textareaClass,
 } from '../../components/ui/Primitives';
+import { CustomSelect } from '../../components/ui/CustomSelect';
+import { CustomDatePicker } from '../../components/ui/CustomDatePicker';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 
 type ReadFilter = 'all' | 'unread' | 'read';
@@ -202,7 +203,7 @@ export function Messages() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <span className="eyebrow">Inbox</span>
@@ -221,7 +222,7 @@ export function Messages() {
       </div>
 
       {/* Two-Tier Structured Filter Bar */}
-      <div className="space-y-2.5 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3">
+      <div className="glass-toolbar space-y-2.5 p-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--subtle)]" />
@@ -245,48 +246,53 @@ export function Messages() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-2.5">
-          <select
-            aria-label="Filter by read status"
+          <CustomSelect
+            ariaLabel="Filter by read status"
             value={readFilter}
-            onChange={(event) => setReadFilter(event.target.value as ReadFilter)}
-            className={`${inputBaseClass} w-auto shrink-0`}
-          >
-            <option value="all">All read states</option>
-            <option value="unread">Unread only</option>
-            <option value="read">Read only</option>
-          </select>
-          <select
-            aria-label="Filter by reply status"
+            onChange={(val) => setReadFilter(val as ReadFilter)}
+            options={[
+              { value: 'all', label: 'All read states' },
+              { value: 'unread', label: 'Unread only' },
+              { value: 'read', label: 'Read only' },
+            ]}
+            className="min-w-[144px]"
+          />
+          <CustomSelect
+            ariaLabel="Filter by reply status"
             value={replyFilter}
-            onChange={(event) => setReplyFilter(event.target.value as ReplyFilter)}
-            className={`${inputBaseClass} w-auto shrink-0`}
-          >
-            <option value="all">All replies</option>
-            <option value="replied">Replied</option>
-            <option value="pending">Pending reply</option>
-          </select>
+            onChange={(val) => setReplyFilter(val as ReplyFilter)}
+            options={[
+              { value: 'all', label: 'All replies' },
+              { value: 'replied', label: 'Replied' },
+              { value: 'pending', label: 'Pending reply' },
+            ]}
+            className="min-w-[140px]"
+          />
           <div className="flex items-center gap-1.5">
             <label htmlFor="msg-date-start" className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--subtle)]">
               From
             </label>
-            <input
+            <CustomDatePicker
               id="msg-date-start"
-              type="date"
+              ariaLabel="Filter from date"
               value={startDate}
-              onChange={(event) => setStartDate(event.target.value)}
-              className={`${inputBaseClass} w-auto shrink-0`}
+              onChange={setStartDate}
+              maxDate={endDate || undefined}
+              placeholder="Start date"
             />
           </div>
           <div className="flex items-center gap-1.5">
             <label htmlFor="msg-date-end" className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--subtle)]">
               To
             </label>
-            <input
+            <CustomDatePicker
               id="msg-date-end"
-              type="date"
+              ariaLabel="Filter to date"
               value={endDate}
-              onChange={(event) => setEndDate(event.target.value)}
-              className={`${inputBaseClass} w-auto shrink-0`}
+              onChange={setEndDate}
+              minDate={startDate || undefined}
+              placeholder="End date"
+              align="right"
             />
           </div>
         </div>
@@ -317,10 +323,10 @@ export function Messages() {
         />
       ) : (
         /* Split-pane mail client with dedicated mobile list ↔ reader view */
-        <div className="grid overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] lg:min-h-[540px] lg:grid-cols-[340px_minmax(0,1fr)]">
-          {/* Left message list */}
+        <div className="panel grid overflow-hidden lg:min-h-[540px] lg:grid-cols-[340px_minmax(0,1fr)]">
+          {/* Left message list — scrollable on mobile and desktop */}
           <div
-            className={`divide-y divide-[var(--border)] lg:block lg:max-h-[680px] lg:overflow-y-auto lg:border-r ${
+            className={`list-scroll max-h-[460px] divide-y divide-[var(--border)] lg:block lg:max-h-[640px] lg:border-r ${
               mobileShowReader ? 'hidden' : 'block'
             }`}
           >
@@ -387,7 +393,7 @@ export function Messages() {
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className="flex h-full flex-col justify-between"
             >
-              <div className="p-5 sm:p-6">
+              <div className="list-scroll max-h-[460px] p-5 sm:p-6">
                 <button
                   type="button"
                   onClick={() => setMobileShowReader(false)}

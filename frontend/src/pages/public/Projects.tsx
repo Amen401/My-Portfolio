@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, ArrowUpRight, RotateCcw, Search } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { useDocumentTitle } from '../../lib/hooks';
 import { getSafeHttpUrl, shortId } from '../../lib/url';
+import { useProfile } from '../../contexts/ProfileContext';
 import type { Project, ProjectStatus } from '../../types';
 import {
   Button,
@@ -11,9 +13,9 @@ import {
   ErrorState,
   SkeletonBlock,
   StatusPill,
-  inputBaseClass,
   inputClass,
 } from '../../components/ui/Primitives';
+import { CustomSelect } from '../../components/ui/CustomSelect';
 import { ProjectCard } from '../../components/projects/ProjectCard';
 
 const STATUS_OPTIONS: Array<'All' | ProjectStatus> = ['All', 'Completed', 'In Progress', 'Planned'];
@@ -21,15 +23,47 @@ type SortOption = 'newest' | 'title' | 'status';
 const STATUS_ORDER: Record<ProjectStatus, number> = { Completed: 0, 'In Progress': 1, Planned: 2 };
 
 export function Projects() {
+  const { profile } = useProfile();
+  useDocumentTitle(`Projects · ${profile?.fullName || 'Portfolio'}`);
+
+  const [searchParams, setSearchParams] = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<'All' | ProjectStatus>('All');
-  const [selectedTech, setSelectedTech] = useState('All');
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
-  const [viewMode, setViewMode] = useState<'gallery' | 'index'>('gallery');
+
+  const rawStatus = searchParams.get('status');
+  const status: 'All' | ProjectStatus =
+    rawStatus && STATUS_OPTIONS.includes(rawStatus as 'All' | ProjectStatus)
+      ? (rawStatus as 'All' | ProjectStatus)
+      : 'All';
+  const rawSort = searchParams.get('sort');
+  const sortBy: SortOption =
+    rawSort === 'title' || rawSort === 'status' ? rawSort : 'newest';
+  const viewMode: 'gallery' | 'index' = searchParams.get('view') === 'index' ? 'index' : 'gallery';
+  const selectedTech = searchParams.get('tech') || 'All';
+  const search = searchParams.get('q') || '';
+
+  const updateParam = useCallback(
+    (key: string, val: string, defaultValue: string) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (!val || val === defaultValue) next.delete(key);
+          else next.set(key, val);
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
+  const setSearch = (val: string) => updateParam('q', val, '');
+  const setStatus = (val: 'All' | ProjectStatus) => updateParam('status', val, 'All');
+  const setSelectedTech = (val: string) => updateParam('tech', val, 'All');
+  const setSortBy = (val: SortOption) => updateParam('sort', val, 'newest');
+  const setViewMode = (val: 'gallery' | 'index') => updateParam('view', val, 'gallery');
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -90,14 +124,11 @@ export function Projects() {
   const hasFilters = Boolean(search.trim()) || status !== 'All' || selectedTech !== 'All' || sortBy !== 'newest';
 
   const resetFilters = () => {
-    setSearch('');
-    setStatus('All');
-    setSelectedTech('All');
-    setSortBy('newest');
+    setSearchParams({}, { replace: true });
   };
 
   return (
-    <div className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6 sm:py-12">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="eyebrow">Archive</span>
@@ -113,8 +144,8 @@ export function Projects() {
         </div>
       </div>
 
-      {/* Unified command filter bar */}
-      <div className="mb-7 flex flex-wrap items-center gap-2.5 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-2.5">
+      {/* Unified glassy command filter bar */}
+      <div className="glass-toolbar mb-7 flex flex-wrap items-center gap-2.5 p-2.5">
         <div className="relative min-w-[200px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--subtle)]" />
           <input
@@ -166,34 +197,32 @@ export function Projects() {
           ))}
         </div>
 
-        <select
+        <CustomSelect
           id="projects-tech"
           name="tech"
-          aria-label="Filter by technology"
+          ariaLabel="Filter by technology"
           value={selectedTech}
-          onChange={(event) => setSelectedTech(event.target.value)}
-          className={`${inputBaseClass} w-auto min-w-[130px] shrink-0`}
-        >
-          <option value="All">All technologies</option>
-          {availableTech.map((tech) => (
-            <option key={tech} value={tech}>
-              {tech}
-            </option>
-          ))}
-        </select>
+          onChange={setSelectedTech}
+          options={[
+            { value: 'All', label: 'All technologies' },
+            ...availableTech.map((tech) => ({ value: tech, label: tech })),
+          ]}
+          className="min-w-[148px]"
+        />
 
-        <select
+        <CustomSelect
           id="projects-sort"
           name="sort"
-          aria-label="Sort projects"
+          ariaLabel="Sort projects"
           value={sortBy}
-          onChange={(event) => setSortBy(event.target.value as SortOption)}
-          className={`${inputBaseClass} w-auto min-w-[116px] shrink-0`}
-        >
-          <option value="newest">Newest</option>
-          <option value="title">Title A–Z</option>
-          <option value="status">Status</option>
-        </select>
+          onChange={(val) => setSortBy(val as SortOption)}
+          options={[
+            { value: 'newest', label: 'Newest' },
+            { value: 'title', label: 'Title A–Z' },
+            { value: 'status', label: 'Status' },
+          ]}
+          className="min-w-[118px]"
+        />
 
         {hasFilters ? (
           <Button variant="ghost" size="sm" onClick={resetFilters}>
@@ -275,21 +304,38 @@ export function Projects() {
           }
         />
       ) : viewMode === 'gallery' ? (
-        <div className="anim-fade-in grid gap-6 md:grid-cols-2">
-          {filtered.map((project, idx) => (
-            <ProjectCard key={project.id} project={project} index={idx} />
-          ))}
-        </div>
-      ) : (
-        <div className="anim-fade-in overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)]">
-          <div className="hidden grid-cols-[44px_minmax(0,1.4fr)_128px_minmax(0,0.7fr)_96px_20px] items-center gap-4 border-b border-[var(--border)] bg-[var(--surface-elevated)]/70 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--subtle)] md:grid">
-            <span>No.</span>
-            <span>Project</span>
-            <span>Status</span>
-            <span>Stack</span>
-            <span className="text-right">Links</span>
-            <span />
+        filtered.length > 4 ? (
+          <div className="anim-fade-in space-y-2.5">
+            <div className="flex items-center justify-between font-mono text-[10.5px] text-[var(--subtle)]">
+              <span className="tabular-nums">{filtered.length} projects in gallery</span>
+              <span>Scroll for more ↓</span>
+            </div>
+            <div className="list-scroll max-h-[820px] pr-2 pb-2">
+              <div className="grid gap-6 md:grid-cols-2">
+                {filtered.map((project, idx) => (
+                  <ProjectCard key={project.id} project={project} index={idx} />
+                ))}
+              </div>
+            </div>
           </div>
+        ) : (
+          <div className="anim-fade-in grid gap-6 md:grid-cols-2">
+            {filtered.map((project, idx) => (
+              <ProjectCard key={project.id} project={project} index={idx} />
+            ))}
+          </div>
+        )
+      ) : (
+        <div className="panel anim-fade-in overflow-hidden">
+          <div className="list-scroll max-h-[540px] overflow-x-auto">
+            <div className="sticky top-0 z-10 hidden grid-cols-[44px_minmax(0,1.4fr)_128px_minmax(0,0.7fr)_96px_20px] items-center gap-4 border-b border-[var(--border)] bg-[var(--surface-elevated-solid)]/95 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--subtle)] backdrop-blur-md md:grid">
+              <span>No.</span>
+              <span>Project</span>
+              <span>Status</span>
+              <span>Stack</span>
+              <span className="text-right">Links</span>
+              <span />
+            </div>
           {filtered.map((project, idx) => {
             const liveUrl = getSafeHttpUrl(project.liveLink);
             const githubUrl = getSafeHttpUrl(project.githubLink);
@@ -356,6 +402,7 @@ export function Projects() {
               </div>
             );
           })}
+          </div>
         </div>
       )}
     </div>

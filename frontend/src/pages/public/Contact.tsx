@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, CheckCircle2, MapPin, Phone } from 'lucide-re
 import { useProfile } from '../../contexts/ProfileContext';
 import { useToast } from '../../contexts/ToastContext';
 import { apiRequest } from '../../lib/api';
+import { useDocumentTitle } from '../../lib/hooks';
 import { getSafeHttpUrl, getSafeMailto, getSafeTel } from '../../lib/url';
 import { Button, CopyButton, inputClass, textareaClass } from '../../components/ui/Primitives';
 import { EmailIcon, GitHubIcon, LinkedInIcon, TelegramIcon, WebsiteIcon } from '../../components/ui/SocialIcons';
@@ -18,6 +19,7 @@ const MAX_MESSAGE = 5000;
 export function Contact() {
   const { profile } = useProfile();
   const { showToast } = useToast();
+  useDocumentTitle(`Contact · ${profile?.fullName || 'Portfolio'}`);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -102,7 +104,7 @@ export function Contact() {
 
   return (
     <div className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6 sm:py-12">
-      <div className="overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-sm lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+      <div className="panel overflow-hidden lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
         {/* Left tonal panel with compact 2-column channel grid */}
         <div className="flex flex-col justify-between gap-7 border-b border-[var(--border)] bg-[var(--surface-elevated)]/55 p-6 sm:p-8 lg:border-b-0 lg:border-r">
           <div>
@@ -124,7 +126,7 @@ export function Contact() {
             ) : null}
 
             {channels.length > 0 ? (
-              <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+              <div className="list-scroll mt-6 grid max-h-[360px] gap-2.5 pr-1 sm:grid-cols-2">
                 {channels.map((channel) => {
                   const content = (
                     <>
@@ -151,7 +153,7 @@ export function Contact() {
                       href={channel.href}
                       target={channel.href.startsWith('http') ? '_blank' : undefined}
                       rel={channel.href.startsWith('http') ? 'noreferrer noopener' : undefined}
-                      className="group flex items-center gap-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-2.5 transition-colors hover:border-[var(--border-strong)]"
+                      className="group flex items-center gap-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-2.5 transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
                     >
                       {content}
                     </a>

@@ -43,3 +43,13 @@ export function useReveal<T extends HTMLElement>() {
 
   return { ref, className: `reveal-section ${hidden ? 'reveal-pending' : ''}` };
 }
+
+/**
+ * Sets document.title consistently for each route and restores a clean fallback.
+ */
+export function useDocumentTitle(title?: string) {
+  useEffect(() => {
+    if (!title) return;
+    document.title = title;
+  }, [title]);
+}

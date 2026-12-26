@@ -231,7 +231,7 @@ export function PublicLayout() {
                       rel={link.href.startsWith('http') ? 'noreferrer noopener' : undefined}
                       aria-label={link.label}
                       title={link.label}
-                      className="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                      className="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:text-[var(--accent)]"
                     >
                       {link.icon}
                     </a>

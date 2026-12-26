@@ -2,15 +2,24 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { ApiError, apiRequest } from '../../lib/api';
+import { useDocumentTitle } from '../../lib/hooks';
 import { formatShortDate, getSafeAssetUrl, getSafeHttpUrl, shortId } from '../../lib/url';
+import { useProfile } from '../../contexts/ProfileContext';
 import type { Project } from '../../types';
 import { ErrorState, SkeletonBlock, StatusPill } from '../../components/ui/Primitives';
 
 export function ProjectDetails() {
   const { id } = useParams<{ id: string }>();
+  const { profile } = useProfile();
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ status?: number; message: string } | null>(null);
+
+  useDocumentTitle(
+    project?.title
+      ? `${project.title} · ${profile?.fullName || 'Portfolio'}`
+      : `Project Details · ${profile?.fullName || 'Portfolio'}`,
+  );
 
   const loadProject = useCallback(async () => {
     if (!id) {
@@ -57,10 +66,10 @@ export function ProjectDetails() {
           ? 'Invalid project ID'
           : undefined;
     return (
-      <div className="mx-auto max-w-[780px] px-5 py-14 sm:px-6">
+      <div className="mx-auto max-w-[780px] px-5 py-10 sm:px-6 sm:py-12">
         <Link to="/projects" className="editorial-link mb-6">
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to archive
+          Back to Projects
         </Link>
         <ErrorState
           message={title ? `${title}: ${error?.message ?? ''}` : error?.message || 'Unable to load project.'}
@@ -81,10 +90,10 @@ export function ProjectDetails() {
   ].filter((item): item is { id: string; num: string; label: string } => Boolean(item));
 
   return (
-    <article className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6 sm:py-14">
+    <article className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6 sm:py-12">
       <Link to="/projects" className="editorial-link mb-8">
         <ArrowLeft className="h-3.5 w-3.5" />
-        Back to archive
+        Back to Projects
       </Link>
 
       <header className="mb-8">
@@ -109,7 +118,7 @@ export function ProjectDetails() {
                 href={liveUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[var(--accent-btn)] bg-[var(--accent-btn)] px-4 text-[13px] font-medium text-white transition-colors hover:border-[var(--accent-btn-hover)] hover:bg-[var(--accent-btn-hover)]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[8px] border border-[var(--accent-btn)] bg-[var(--accent-btn)] px-4 text-[13px] font-medium text-white transition-colors hover:border-[var(--accent-btn-hover)] hover:bg-[var(--accent-btn-hover)]"
               >
                 Live demo
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -120,7 +129,7 @@ export function ProjectDetails() {
                 href={githubUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-elevated)]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--text)] shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
               >
                 Source code
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -231,7 +240,7 @@ export function ProjectDetails() {
                 <h2 className="font-display mt-2 text-[22px] font-semibold tracking-[-0.025em]">
                   Key Features &amp; Engineering Highlights
                 </h2>
-                <ul className="mt-4 space-y-3 text-[14.5px] leading-[1.65] text-[var(--muted)]">
+                <ul className="list-scroll mt-4 max-h-[360px] space-y-3 pr-2 text-[14.5px] leading-[1.65] text-[var(--muted)]">
                   {project.features.map((feature, idx) => (
                     <li key={`${idx}-${feature}`} className="flex items-start gap-3">
                       <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[var(--done)]" />

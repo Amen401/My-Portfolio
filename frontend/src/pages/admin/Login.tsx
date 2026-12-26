@@ -3,10 +3,12 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useDocumentTitle } from '../../lib/hooks';
 import { BrandMark, Button, inputClass } from '../../components/ui/Primitives';
 import { ThemeToggle } from '../../components/layout/ThemeToggle';
 
 export function Login() {
+  useDocumentTitle('Sign In · Admin Workspace');
   const { isAuthenticated, login } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();

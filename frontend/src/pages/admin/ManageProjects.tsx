@@ -12,10 +12,10 @@ import {
   ErrorState,
   SkeletonBlock,
   StatusPill,
-  inputBaseClass,
   inputClass,
   textareaClass,
 } from '../../components/ui/Primitives';
+import { CustomSelect } from '../../components/ui/CustomSelect';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 
@@ -219,7 +219,7 @@ export function ManageProjects() {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-2.5">
+      <div className="glass-toolbar flex flex-wrap items-center justify-between gap-2.5 p-2.5">
         <div className="relative min-w-[190px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--subtle)]" />
           <input
@@ -250,16 +250,17 @@ export function ManageProjects() {
             </button>
           ))}
         </div>
-        <select
-          aria-label="Sort projects"
+        <CustomSelect
+          ariaLabel="Sort projects"
           value={sortBy}
-          onChange={(event) => setSortBy(event.target.value as 'newest' | 'title' | 'status')}
-          className={`${inputBaseClass} w-auto shrink-0`}
-        >
-          <option value="newest">Newest</option>
-          <option value="title">Title A–Z</option>
-          <option value="status">Status</option>
-        </select>
+          onChange={(val) => setSortBy(val as 'newest' | 'title' | 'status')}
+          options={[
+            { value: 'newest', label: 'Newest' },
+            { value: 'title', label: 'Title A–Z' },
+            { value: 'status', label: 'Status' },
+          ]}
+          className="min-w-[116px]"
+        />
         <Button variant="primary" onClick={openCreate}>
           <Plus className="h-3.5 w-3.5" />
           New Project
@@ -286,10 +287,11 @@ export function ManageProjects() {
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-[12px] border border-[var(--border)] bg-[var(--surface)]">
+        <div className="panel overflow-hidden">
+          <div className="list-scroll max-h-[540px] overflow-x-auto">
           <table className="w-full border-collapse text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--surface-elevated)]/60 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--subtle)]">
+            <thead className="sticky top-0 z-10 bg-[var(--surface-elevated-solid)]/95 backdrop-blur-md">
+              <tr className="border-b border-[var(--border)] font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--subtle)]">
                 <th className="px-5 py-3 font-medium">Project</th>
                 <th className="px-3 py-3 font-medium">Status</th>
                 <th className="hidden px-3 py-3 font-medium md:table-cell">Stack</th>
@@ -331,7 +333,7 @@ export function ManageProjects() {
                         <Link
                           to={`/projects/${project.id}`}
                           aria-label={`Preview ${project.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--border)] text-[var(--muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
                         >
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </Link>
@@ -353,6 +355,7 @@ export function ManageProjects() {
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
@@ -386,16 +389,17 @@ export function ManageProjects() {
                 <label htmlFor="proj-status" className="text-[12px] font-medium text-[var(--muted)]">
                   Status
                 </label>
-                <select
+                <CustomSelect
                   id="proj-status"
                   value={form.status}
-                  onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as ProjectStatus }))}
-                  className={inputClass}
-                >
-                  <option value="Completed">Completed</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Planned">Planned</option>
-                </select>
+                  onChange={(val) => setForm((f) => ({ ...f, status: val as ProjectStatus }))}
+                  fullWidth
+                  options={[
+                    { value: 'Completed', label: 'Completed' },
+                    { value: 'In Progress', label: 'In Progress' },
+                    { value: 'Planned', label: 'Planned' },
+                  ]}
+                />
               </div>
             </div>
 

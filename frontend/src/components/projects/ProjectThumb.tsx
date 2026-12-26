@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { getSafeAssetUrl } from '../../lib/url';
 
 interface ProjectThumbProps {
@@ -14,8 +15,13 @@ export function ProjectThumb({
   aspectClass = 'aspect-[16/10]',
 }: ProjectThumbProps) {
   const safeSrc = getSafeAssetUrl(imageUrl);
+  const [failed, setFailed] = useState(false);
 
-  if (safeSrc) {
+  useEffect(() => {
+    setFailed(false);
+  }, [safeSrc]);
+
+  if (safeSrc && !failed) {
     return (
       <div
         className={`relative overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] ${aspectClass}`}
@@ -24,6 +30,7 @@ export function ProjectThumb({
           src={safeSrc}
           alt={title}
           loading="lazy"
+          onError={() => setFailed(true)}
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
         />
       </div>

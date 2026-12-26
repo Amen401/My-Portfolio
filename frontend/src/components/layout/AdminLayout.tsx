@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { apiRequest } from '../../lib/api';
+import { useDocumentTitle } from '../../lib/hooks';
 import type { AdminStats } from '../../types';
 import { BrandMark, Button } from '../ui/Primitives';
 import { ThemeToggle } from './ThemeToggle';
@@ -61,6 +62,7 @@ export function AdminLayout() {
     'Admin',
     '',
   ];
+  useDocumentTitle(`${currentMeta[1]} · Admin Workspace`);
 
   const handleSignOut = () => {
     logout();
@@ -133,7 +135,7 @@ export function AdminLayout() {
         {navLink('/admin/profile', 'Profile & Security', UserCog)}
       </div>
 
-      <div className="rounded-[12px] border border-[var(--border)] bg-[var(--bg)] p-3">
+      <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-elevated)]/60 p-3">
         <div className="truncate text-[12.5px] font-medium text-[var(--text)]">
           {user?.fullName || 'Administrator'}
         </div>
@@ -187,7 +189,7 @@ export function AdminLayout() {
       </AnimatePresence>
 
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-[62px] items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--glass-bg)] px-4 py-2.5 backdrop-blur-xl sm:px-7">
+        <header className="sticky top-0 z-30 flex min-h-[62px] items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--glass-bg)] px-5 py-2.5 backdrop-blur-xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -212,7 +214,7 @@ export function AdminLayout() {
           <div className="flex shrink-0 items-center gap-2.5">
             <Link
               to="/"
-              className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-elevated)]"
+              className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--text)] shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
             >
               <span className="hidden sm:inline">Live site</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -221,7 +223,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main id="admin-main-content" tabIndex={-1} className="w-full flex-1 px-4 py-6 focus:outline-none sm:px-7">
+        <main id="admin-main-content" tabIndex={-1} className="w-full flex-1 px-5 py-6 focus:outline-none sm:px-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

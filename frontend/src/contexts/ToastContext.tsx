@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={toast.id}
               role="status"
-              className="anim-fade-in flex items-start gap-2.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-[12px] text-[var(--text)] shadow-lg"
+              className="glass-popover anim-fade-in flex items-start gap-2.5 rounded-[10px] px-3.5 py-2.5 text-[12px] text-[var(--text)]"
             >
               <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: accentColor }} />
               <span className="flex-1 leading-snug">{toast.message}</span>

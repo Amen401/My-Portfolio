@@ -26,29 +26,29 @@ export function Button({
 
   const variantClass =
     variant === 'primary'
-      ? 'border-[var(--accent-btn)] bg-[var(--accent-btn)] text-white hover:border-[var(--accent-btn-hover)] hover:bg-[var(--accent-btn-hover)]'
+      ? 'border-[var(--accent-btn)] bg-[var(--accent-btn)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] hover:border-[var(--accent-btn-hover)] hover:bg-[var(--accent-btn-hover)]'
       : variant === 'danger'
-        ? 'border-[var(--danger)]/40 bg-[var(--danger-soft)] text-[var(--danger)] hover:border-[var(--danger)] hover:bg-[var(--danger)] hover:text-white'
+        ? 'border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)] hover:border-[var(--danger)]/60 hover:bg-[var(--danger)] hover:text-white'
         : variant === 'ghost'
-          ? 'border-transparent bg-transparent text-[var(--muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)]'
-          : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--muted)] hover:bg-[var(--surface-elevated)]';
+          ? 'border-transparent bg-transparent text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]'
+          : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] shadow-[var(--panel-highlight)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]';
 
   return (
     <button
       type={type}
-      className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${sizeClass} ${variantClass} ${className}`}
+      className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border font-medium transition-all duration-150 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-55 ${sizeClass} ${variantClass} ${className}`}
       {...props}
     />
   );
 }
 
 export const inputBaseClass =
-  'h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 text-[13px] text-[var(--text)] placeholder:text-[var(--subtle)] transition-colors focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none disabled:opacity-60';
+  'h-9 rounded-[8px] border border-[var(--border)] bg-[var(--input-bg)] px-3 text-[13px] text-[var(--text)] placeholder:text-[var(--subtle)] transition-all duration-150 hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:bg-[var(--surface-solid)] focus:shadow-[var(--focus-ring)] focus:outline-none disabled:opacity-60';
 
 export const inputClass = `${inputBaseClass} w-full`;
 
 export const textareaClass =
-  'w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-2.5 text-[13px] leading-relaxed text-[var(--text)] placeholder:text-[var(--subtle)] transition-colors focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none disabled:opacity-60';
+  'w-full rounded-[8px] border border-[var(--border)] bg-[var(--input-bg)] px-3 py-2.5 text-[13px] leading-relaxed text-[var(--text)] placeholder:text-[var(--subtle)] transition-all duration-150 hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:bg-[var(--surface-solid)] focus:shadow-[var(--focus-ring)] focus:outline-none disabled:opacity-60';
 
 export function StatusPill({
   status,
@@ -57,16 +57,16 @@ export function StatusPill({
 }) {
   const styles =
     status === 'Completed' || status === 'Replied'
-      ? 'bg-[var(--done-soft)] text-[var(--done)]'
+      ? 'border-[var(--done-border)] bg-[var(--done-soft)] text-[var(--done)]'
       : status === 'In Progress'
-        ? 'bg-[var(--prog-soft)] text-[var(--prog)]'
+        ? 'border-[var(--prog-border)] bg-[var(--prog-soft)] text-[var(--prog)]'
         : status === 'Unread'
-          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-          : 'bg-[var(--plan-soft)] text-[var(--plan)]';
+          ? 'border-[var(--accent)]/20 bg-[var(--accent-soft)] text-[var(--accent)]'
+          : 'border-[var(--plan-border)] bg-[var(--plan-soft)] text-[var(--plan)]';
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-medium ${styles}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-medium ${styles}`}
     >
       <span className="h-[5px] w-[5px] rounded-full bg-current" aria-hidden="true" />
       {status}
@@ -78,7 +78,7 @@ export function BrandMark({ name }: { name: string }) {
   return (
     <span className="inline-flex items-center gap-2.5 font-display text-[14.5px] font-semibold tracking-[-0.025em] text-[var(--text)]">
       <span
-        className="grid h-7 w-7 shrink-0 place-items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] font-mono text-[11px] font-medium text-[var(--accent)]"
+        className="grid h-7 w-7 shrink-0 place-items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] font-mono text-[11px] font-medium text-[var(--accent)] shadow-[var(--panel-highlight)]"
         aria-hidden="true"
       >
         &lt;/&gt;
@@ -117,7 +117,7 @@ export function CopyButton({
       type="button"
       onClick={() => void handleCopy()}
       aria-label={label ? `Copy ${label}` : `Copy ${text}`}
-      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[11.5px] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)] ${className}`}
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[11.5px] text-[var(--muted)] shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] ${className}`}
     >
       {copied ? (
         <>
@@ -167,7 +167,7 @@ export function ErrorState({
       role="alert"
       className="panel flex flex-col items-center justify-center gap-2.5 px-6 py-12 text-center"
     >
-      <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-[var(--danger-soft)] text-[var(--danger)]">
+      <span className="grid h-10 w-10 place-items-center rounded-[10px] border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)]">
         <AlertTriangle className="h-4.5 w-4.5" />
       </span>
       <h3 className="font-display mt-1 text-[16px] font-semibold text-[var(--text)]">

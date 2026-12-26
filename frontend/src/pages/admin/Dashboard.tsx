@@ -58,8 +58,8 @@ export function Dashboard() {
     return <ErrorState message={error || 'Unable to load metrics.'} onRetry={loadDashboard} />;
   }
 
-  const projects = allProjects.slice(0, 5);
-  const messages = allMessages.filter((item) => !item.isIgnored).slice(0, 5);
+  const projects = allProjects;
+  const messages = allMessages.filter((item) => !item.isIgnored);
 
   // Real DB-computed status distributions (zero fabricated data)
   const completedCount = allProjects.filter((p) => p.status === 'Completed').length;
@@ -287,7 +287,7 @@ export function Dashboard() {
           {projects.length === 0 ? (
             <p className="py-10 text-center text-[13px] text-[var(--muted)]">No projects yet.</p>
           ) : (
-            <div className="divide-y divide-[var(--border)]">
+            <div className="list-scroll max-h-[300px] divide-y divide-[var(--border)] pr-1">
               {projects.map((project) => (
                 <div
                   key={project.id}
@@ -322,7 +322,7 @@ export function Dashboard() {
           {messages.length === 0 ? (
             <p className="py-10 text-center text-[13px] text-[var(--muted)]">No active inquiries.</p>
           ) : (
-            <div className="divide-y divide-[var(--border)]">
+            <div className="list-scroll max-h-[300px] divide-y divide-[var(--border)] pr-1">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -363,13 +363,13 @@ export function Dashboard() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             to="/admin/profile"
-            className="inline-flex h-8 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-medium hover:bg-[var(--surface-elevated)]"
+            className="inline-flex h-8 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-medium shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
           >
             Edit Profile
           </Link>
           <Link
             to="/admin/tech-stack"
-            className="inline-flex h-8 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-medium hover:bg-[var(--surface-elevated)]"
+            className="inline-flex h-8 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[12px] font-medium shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
           >
             Manage Tech Stack
           </Link>

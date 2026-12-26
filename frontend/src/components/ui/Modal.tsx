@@ -59,7 +59,7 @@ export function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 6 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-[16px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl ${maxWidthClass}`}
+            className={`glass-popover flex max-h-[90vh] w-full flex-col overflow-hidden rounded-[14px] ${maxWidthClass}`}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-6 py-4">
               <div>

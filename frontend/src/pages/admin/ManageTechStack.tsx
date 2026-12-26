@@ -30,6 +30,8 @@ export function ManageTechStack() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TechLogo | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
+  const [previewFailed, setPreviewFailed] = useState(false);
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -127,9 +129,13 @@ export function ManageTechStack() {
 
   const previewSrc = getSafeHttpUrl(logoUrl);
 
+  useEffect(() => {
+    setPreviewFailed(false);
+  }, [previewSrc]);
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-2.5">
+      <div className="glass-toolbar flex flex-wrap items-center justify-between gap-2.5 p-2.5">
         <div className="relative min-w-[190px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--subtle)]" />
           <input
@@ -174,6 +180,7 @@ export function ManageTechStack() {
           }
         />
       ) : (
+        <div className="list-scroll max-h-[560px] pr-1.5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => {
             const safeSrc = getSafeHttpUrl(item.logoUrl);
@@ -181,9 +188,18 @@ export function ManageTechStack() {
               <article key={item.id} className="panel flex items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 items-center gap-3.5">
                   <span className="tech-icon-plate grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-[10px]">
-                    {safeSrc ? (
-                      <img src={safeSrc} alt="" className="h-6 w-6 object-contain" />
-                    ) : null}
+                    {safeSrc && !failedLogos[item.id] ? (
+                      <img
+                        src={safeSrc}
+                        alt=""
+                        onError={() => setFailedLogos((prev) => ({ ...prev, [item.id]: true }))}
+                        className="h-6 w-6 object-contain"
+                      />
+                    ) : (
+                      <span className="font-mono text-[11px] font-medium text-[var(--accent)]">
+                        {item.name.slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
                   </span>
                   <div className="min-w-0">
                     <h3 className="truncate font-display text-[15px] font-semibold">
@@ -214,6 +230,7 @@ export function ManageTechStack() {
               </article>
             );
           })}
+        </div>
         </div>
       )}
 
@@ -252,10 +269,15 @@ export function ManageTechStack() {
               className={inputClass}
             />
           </div>
-          {previewSrc ? (
+          {previewSrc && !previewFailed ? (
             <div className="flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface-elevated)] p-3">
               <span className="tech-icon-plate grid h-10 w-10 place-items-center rounded-[8px]">
-                <img src={previewSrc} alt="Logo preview" className="h-6 w-6 object-contain" />
+                <img
+                  src={previewSrc}
+                  alt="Logo preview"
+                  onError={() => setPreviewFailed(true)}
+                  className="h-6 w-6 object-contain"
+                />
               </span>
               <span className="font-mono text-[11px] text-[var(--subtle)]">Live icon preview</span>
             </div>

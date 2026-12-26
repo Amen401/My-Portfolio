@@ -1,25 +1,38 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router';
-import { ArrowRight, ChevronLeft, ChevronRight, Download, User } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Download, Pause, Play, User } from 'lucide-react';
 import { useProfile } from '../../contexts/ProfileContext';
 import { useToast } from '../../contexts/ToastContext';
 import { apiRequest } from '../../lib/api';
-import { useReveal } from '../../lib/hooks';
+import { useDocumentTitle, useReveal } from '../../lib/hooks';
 import { getSafeAssetUrl, getSafeHttpUrl, getSafeMailto } from '../../lib/url';
 import type { Project, PublicStats, TechLogo } from '../../types';
 import { CopyButton, ErrorState, SkeletonBlock } from '../../components/ui/Primitives';
-import { CountUpMetric, SpotlightPanel } from '../../components/ui/MotionPrimitives';
+import { CountUpMetric, SpotlightPanel, TiltPortrait } from '../../components/ui/MotionPrimitives';
 import { EmailIcon, GitHubIcon, LinkedInIcon, TelegramIcon, WebsiteIcon } from '../../components/ui/SocialIcons';
 import { ProjectCard } from '../../components/projects/ProjectCard';
 
 export function Home() {
   const { profile, loading: profileLoading, error: profileError, refreshProfile } = useProfile();
   const { showToast } = useToast();
+  const prefersReduced = useReducedMotion();
+  useDocumentTitle(
+    profile?.fullName
+      ? `${profile.fullName} — ${profile.profession || 'Software Engineer'}`
+      : 'Portfolio — Software Engineer',
+  );
+
   const [projects, setProjects] = useState<Project[]>([]);
   const [techLogos, setTechLogos] = useState<TechLogo[]>([]);
   const [stats, setStats] = useState<PublicStats | null>(null);
   const [loadingData, setLoadingData] = useState(true);
   const [dataError, setDataError] = useState<string | null>(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
+
+  const [marqueePlaying, setMarqueePlaying] = useState(true);
+  const [marqueeHovered, setMarqueeHovered] = useState(false);
 
   const techTrackRef = useRef<HTMLDivElement | null>(null);
   const workReveal = useReveal<HTMLElement>();
@@ -55,6 +68,7 @@ export function Home() {
   };
 
   const scrollTech = (direction: 'prev' | 'next') => {
+    setMarqueePlaying(false);
     const el = techTrackRef.current;
     if (!el) return;
     el.scrollBy({ left: direction === 'next' ? 320 : -320, behavior: 'smooth' });
@@ -63,6 +77,10 @@ export function Home() {
   const cvHref = getSafeHttpUrl(profile?.cvUrl);
   const avatarSrc = getSafeAssetUrl(profile?.profilePic);
   const publicEmail = getSafeMailto(profile?.contactEmail);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [avatarSrc]);
 
   const githubHref = getSafeHttpUrl(profile?.github);
   const linkedinHref = getSafeHttpUrl(profile?.linkedin);
@@ -79,6 +97,45 @@ export function Home() {
   if (publicEmail) secondarySocials.push({ label: 'Email', href: publicEmail, icon: <EmailIcon className="h-3.5 w-3.5" /> });
 
   const featured = projects.slice(0, 3);
+  const useMarquee = marqueePlaying && !prefersReduced && techLogos.length >= 4;
+
+  const renderTechTile = (tech: TechLogo, idx: number, keySuffix: string) => {
+    const safeLogo = getSafeHttpUrl(tech.logoUrl);
+    return (
+      <motion.div
+        key={`${tech.id}-${keySuffix}`}
+        initial={prefersReduced || keySuffix === 'dup' ? false : { opacity: 0, y: 12 }}
+        whileInView={keySuffix === 'dup' ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 'some' }}
+        whileHover={prefersReduced ? undefined : { y: -3, scale: 1.02 }}
+        transition={{
+          opacity: { duration: 0.35, delay: Math.min(idx * 0.04, 0.35), ease: [0.22, 1, 0.36, 1] },
+          y: { type: 'spring', stiffness: 420, damping: 28 },
+          scale: { type: 'spring', stiffness: 420, damping: 28 },
+        }}
+        className="group flex shrink-0 snap-start items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
+      >
+        <span className="tech-icon-plate grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-[7px]">
+          {safeLogo && !failedLogos[tech.id] ? (
+            <img
+              src={safeLogo}
+              alt=""
+              loading="lazy"
+              onError={() => setFailedLogos((prev) => ({ ...prev, [tech.id]: true }))}
+              className="h-4.5 w-4.5 object-contain transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
+            />
+          ) : (
+            <span className="font-mono text-[9.5px] font-medium text-[#1D4ED8]">
+              {tech.name.slice(0, 2).toUpperCase()}
+            </span>
+          )}
+        </span>
+        <span className="whitespace-nowrap text-[13px] font-medium text-[var(--text)]">
+          {tech.name}
+        </span>
+      </motion.div>
+    );
+  };
 
   return (
     <div className="horizon-bg">
@@ -89,8 +146,11 @@ export function Home() {
         ) : (
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(270px,0.7fr)] lg:gap-12">
             <div>
-              <div className="anim-rise-1 mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--done)]" aria-hidden="true" />
+              <div className="anim-rise-1 mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted)] shadow-[var(--shadow-card)] backdrop-blur-md">
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--done)] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--done)]" />
+                </span>
                 <span>
                   Available for opportunities
                   {profile?.address ? ` · ${profile.address}` : ''}
@@ -123,7 +183,7 @@ export function Home() {
               <div className="anim-rise-4 mt-6 flex flex-wrap items-center gap-2.5">
                 <Link
                   to="/projects"
-                  className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--accent-btn)] bg-[var(--accent-btn)] px-4 text-[13px] font-medium text-white transition-colors hover:border-[var(--accent-btn-hover)] hover:bg-[var(--accent-btn-hover)]"
+                  className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--accent-btn)] bg-[var(--accent-btn)] px-4 text-[13px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-150 hover:border-[var(--accent-btn-hover)] hover:bg-[var(--accent-btn-hover)]"
                 >
                   Explore projects
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -133,7 +193,7 @@ export function Home() {
                     href={cvHref}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--text)] transition-colors hover:border-[var(--muted)] hover:bg-[var(--surface-elevated)]"
+                    className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--text)] shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Resume
@@ -143,7 +203,7 @@ export function Home() {
 
               {/* Sleek unified social strip: GitHub & LinkedIn prominent + compact icon tiles */}
               {primarySocials.length > 0 || secondarySocials.length > 0 ? (
-                <div className="anim-rise-4 mt-5 inline-flex flex-wrap items-center gap-1.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-1">
+                <div className="anim-rise-4 mt-5 inline-flex flex-wrap items-center gap-1.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-1 shadow-[var(--shadow-card)] backdrop-blur-md">
                   {primarySocials.map((item) => (
                     <a
                       key={item.label}
@@ -177,57 +237,95 @@ export function Home() {
               ) : null}
             </div>
 
-            {/* Editorial portrait card */}
-            <div className="anim-rise-2 relative mx-auto w-full max-w-[320px] lg:mx-0 lg:ml-auto">
-              <div className="overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-lg">
-                <div className="relative aspect-[4/4.5] overflow-hidden rounded-[8px] bg-[var(--surface-elevated)]">
-                  {avatarSrc ? (
-                    <img
-                      src={avatarSrc}
-                      alt={profile?.fullName || 'Profile portrait'}
-                      className="h-full w-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="blueprint-thumb flex h-full flex-col items-center justify-center gap-2 text-[var(--subtle)]">
-                      <User className="h-10 w-10 stroke-[1.25]" />
-                      <span className="font-mono text-[11px]">
-                        {profile?.fullName || 'Owner Portrait'}
-                      </span>
-                    </div>
-                  )}
+            {/* Animated 3D glass portrait card */}
+            <div className="relative mx-auto w-full max-w-[320px] lg:mx-0 lg:ml-auto">
+              <TiltPortrait>
+                <div className="panel overflow-hidden p-2">
+                  <div className="relative aspect-[4/4.5] overflow-hidden rounded-[8px] bg-[var(--surface-elevated)]">
+                    {avatarSrc && !avatarFailed ? (
+                      <motion.img
+                        src={avatarSrc}
+                        alt={profile?.fullName || 'Profile portrait'}
+                        onError={() => setAvatarFailed(true)}
+                        initial={prefersReduced ? false : { scale: 1.06 }}
+                        animate={{ scale: 1 }}
+                        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="blueprint-thumb flex h-full flex-col items-center justify-center gap-2 text-[var(--subtle)]">
+                        <User className="h-10 w-10 stroke-[1.25]" />
+                        <span className="font-mono text-[11px]">
+                          {profile?.fullName || 'Owner Portrait'}
+                        </span>
+                      </div>
+                    )}
 
-                  <div className="absolute inset-x-2.5 bottom-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--glass-bg)] px-3 py-2 backdrop-blur-md">
-                    <div className="truncate font-display text-[13px] font-semibold text-[var(--text)]">
-                      {profile?.fullName || 'Portfolio Owner'}
-                    </div>
-                    <div className="truncate font-mono text-[10px] text-[var(--subtle)]">
-                      {profile?.address || 'Software Engineering'}
-                    </div>
+                    <motion.div
+                      initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-x-2.5 bottom-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--glass-bg)] px-3 py-2 shadow-[var(--panel-highlight)] backdrop-blur-md"
+                    >
+                      <div className="truncate font-display text-[13px] font-semibold text-[var(--text)]">
+                        {profile?.fullName || 'Portfolio Owner'}
+                      </div>
+                      <div className="truncate font-mono text-[10px] text-[var(--subtle)]">
+                        {profile?.address || 'Software Engineering'}
+                      </div>
+                    </motion.div>
                   </div>
                 </div>
-              </div>
+              </TiltPortrait>
             </div>
           </div>
         )}
       </section>
 
-      {/* Hairline 4-Column Metrics Ledger */}
-      <section aria-label="Live portfolio metrics" className="border-y border-[var(--border)] bg-[var(--surface)]/50">
+      {/* Hairline 4-Column Glass Metrics Ledger with highlighted Years of Experience animation */}
+      <section aria-label="Live portfolio metrics" className="border-y border-[var(--border)] bg-[var(--surface)]/75 backdrop-blur-md">
         <div className="mx-auto grid max-w-[1160px] grid-cols-2 divide-x divide-y divide-[var(--border)] sm:grid-cols-4 sm:divide-y-0">
           {[
-            { num: '01', label: 'Years Experience', value: profile?.yearsOfExperience || '—' },
-            { num: '02', label: 'Total Projects', value: stats ? String(stats.projects) : loadingData ? '·' : '—' },
-            { num: '03', label: 'Shipped Live', value: stats ? String(stats.completedProjects) : loadingData ? '·' : '—' },
-            { num: '04', label: 'Active Stack', value: stats ? String(stats.techStack) : loadingData ? '·' : '—' },
-          ].map((metric) => (
-            <div key={metric.num} className="px-5 py-5 sm:px-6">
-              <div className="font-mono text-[10px] text-[var(--subtle)]">
-                {metric.num} / {metric.label.toUpperCase()}
+            { num: '01', label: 'Years Experience', value: profile?.yearsOfExperience || '—', featured: true },
+            { num: '02', label: 'Total Projects', value: stats ? String(stats.projects) : loadingData ? '·' : '—', featured: false },
+            { num: '03', label: 'Shipped Live', value: stats ? String(stats.completedProjects) : loadingData ? '·' : '—', featured: false },
+            { num: '04', label: 'Active Stack', value: stats ? String(stats.techStack) : loadingData ? '·' : '—', featured: false },
+          ].map((metric, idx) => (
+            <motion.div
+              key={metric.num}
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              className={`group relative overflow-hidden px-5 py-5 transition-colors hover:bg-[var(--surface-elevated)]/60 sm:px-6 ${
+                metric.featured ? 'bg-[var(--accent-soft)]/35' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[var(--subtle)]">
+                <span>{metric.num} / {metric.label.toUpperCase()}</span>
+                {metric.featured ? (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                ) : null}
               </div>
-              <div className="font-display tabular-nums mt-1.5 text-[clamp(1.5rem,2.6vw,2rem)] font-bold leading-none text-[var(--text)]">
+              <div
+                className={`font-display tabular-nums mt-1.5 text-[clamp(1.55rem,2.7vw,2.1rem)] font-bold leading-none ${
+                  metric.featured ? 'text-[var(--accent)]' : 'text-[var(--text)]'
+                }`}
+              >
                 <CountUpMetric value={metric.value} />
               </div>
-            </div>
+              {metric.featured ? (
+                <motion.div
+                  aria-hidden="true"
+                  initial={prefersReduced ? { scaleX: 1 } : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 'some' }}
+                  transition={{ duration: 0.85, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: '0% 50%' }}
+                  className="ambient-shimmer mt-3 h-[2px] w-16 rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--done)] to-[var(--accent)]"
+                />
+              ) : null}
+            </motion.div>
           ))}
         </div>
       </section>
@@ -271,10 +369,10 @@ export function Home() {
         )}
       </section>
 
-      {/* Horizontally Scrollable Technologies Strip */}
+      {/* Horizontally Scrollable & Pauseable Auto-Glide Technologies Strip */}
       <section
         ref={stackReveal.ref}
-        className={`border-t border-[var(--border)] bg-[var(--surface)]/50 ${stackReveal.className}`}
+        className={`border-t border-[var(--border)] bg-[var(--surface)]/55 backdrop-blur-sm ${stackReveal.className}`}
       >
         <div className="mx-auto max-w-[1160px] px-5 py-10 sm:px-6 sm:py-12">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -285,15 +383,27 @@ export function Home() {
               </h2>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="mr-1 font-mono text-[10.5px] text-[var(--subtle)]">
+            <div className="flex items-center gap-1.5">
+              <span className="mr-1.5 font-mono text-[10.5px] text-[var(--subtle)]">
                 {dataError ? 'Unavailable' : `${techLogos.length} technologies`}
               </span>
+              {!prefersReduced && techLogos.length >= 4 ? (
+                <button
+                  type="button"
+                  onClick={() => setMarqueePlaying((prev) => !prev)}
+                  aria-label={marqueePlaying ? 'Pause technology auto-scroll' : 'Resume technology auto-scroll'}
+                  aria-pressed={!marqueePlaying}
+                  title={marqueePlaying ? 'Pause auto-scroll' : 'Auto-scroll'}
+                  className="grid h-7 w-7 cursor-pointer place-items-center rounded-[7px] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:text-[var(--accent)]"
+                >
+                  {marqueePlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => scrollTech('prev')}
                 aria-label="Scroll technologies left"
-                className="grid h-7 w-7 cursor-pointer place-items-center rounded-[7px] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+                className="grid h-7 w-7 cursor-pointer place-items-center rounded-[7px] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:text-[var(--text)]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
@@ -301,7 +411,7 @@ export function Home() {
                 type="button"
                 onClick={() => scrollTech('next')}
                 aria-label="Scroll technologies right"
-                className="grid h-7 w-7 cursor-pointer place-items-center rounded-[7px] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+                className="grid h-7 w-7 cursor-pointer place-items-center rounded-[7px] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] shadow-[var(--panel-highlight)] transition-all duration-150 hover:border-[var(--border-hover)] hover:text-[var(--text)]"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -330,42 +440,41 @@ export function Home() {
               No technologies configured yet.
             </div>
           ) : (
-            <div className="scroll-fade-x">
-              <div
-                ref={techTrackRef}
-                role="region"
-                aria-label="Scrollable technologies list"
-                tabIndex={0}
-                className="scrollbar-x-subtle flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pt-1 pb-3.5"
-              >
-                {techLogos.map((tech) => {
-                  const safeLogo = getSafeHttpUrl(tech.logoUrl);
-                  return (
-                    <div
-                      key={tech.id}
-                      className="group flex shrink-0 snap-start items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)]"
-                    >
-                      <span className="tech-icon-plate grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-[7px]">
-                        {safeLogo ? (
-                          <img
-                            src={safeLogo}
-                            alt=""
-                            loading="lazy"
-                            className="h-4.5 w-4.5 object-contain transition-transform duration-300 group-hover:scale-110"
-                          />
-                        ) : (
-                          <span className="font-mono text-[9.5px] font-medium text-[#1d4ed8]">
-                            {tech.name.slice(0, 2).toUpperCase()}
-                          </span>
-                        )}
-                      </span>
-                      <span className="whitespace-nowrap text-[13px] font-medium text-[var(--text)]">
-                        {tech.name}
-                      </span>
+            <div
+              className="scroll-fade-x"
+              onMouseEnter={() => setMarqueeHovered(true)}
+              onMouseLeave={() => setMarqueeHovered(false)}
+              onFocus={() => setMarqueeHovered(true)}
+              onBlur={() => setMarqueeHovered(false)}
+            >
+              {useMarquee ? (
+                <div
+                  role="region"
+                  aria-label="Auto-scrolling technologies list"
+                  className="overflow-hidden px-2 pt-2 pb-3"
+                >
+                  <div
+                    className={`tech-marquee-track tech-marquee-running gap-3 ${
+                      marqueeHovered ? 'tech-marquee-paused' : ''
+                    }`}
+                  >
+                    {techLogos.map((tech, idx) => renderTechTile(tech, idx, 'main'))}
+                    <div aria-hidden="true" className="contents">
+                      {techLogos.map((tech, idx) => renderTechTile(tech, idx, 'dup'))}
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  ref={techTrackRef}
+                  role="region"
+                  aria-label="Scrollable technologies list"
+                  tabIndex={0}
+                  className="scrollbar-x-subtle flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-2 pb-3.5"
+                >
+                  {techLogos.map((tech, idx) => renderTechTile(tech, idx, 'manual'))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -389,7 +498,7 @@ export function Home() {
           <div className="relative z-10 flex flex-wrap items-center gap-2.5">
             <Link
               to="/contact"
-              className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--accent-btn)] bg-[var(--accent-btn)] px-4 text-[13px] font-medium text-white transition-colors hover:border-[var(--accent-btn-hover)] hover:bg-[var(--accent-btn-hover)]"
+              className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--accent-btn)] bg-[var(--accent-btn)] px-4 text-[13px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-150 hover:border-[var(--accent-btn-hover)] hover:bg-[var(--accent-btn-hover)]"
             >
               Get in touch
               <ArrowRight className="h-3.5 w-3.5" />
