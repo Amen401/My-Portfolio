@@ -58,8 +58,23 @@ export function Messages() {
   const [mobileShowReader, setMobileShowReader] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
+  const [smtpConfigured, setSmtpConfigured] = useState<boolean | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ContactMessage | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ configured: boolean }>('/messages/email-status', { auth: true })
+      .then((res) => {
+        if (active) setSmtpConfigured(Boolean(res.configured));
+      })
+      .catch(() => {
+        if (active) setSmtpConfigured(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const loadMessages = useCallback(async () => {
     setLoading(true);
@@ -482,6 +497,14 @@ export function Messages() {
                 <label htmlFor="inline-reply" className="eyebrow mb-2">
                   {activeMessage.repliedAt ? 'Send follow-up via SMTP' : 'Reply via SMTP'}
                 </label>
+                {smtpConfigured === false ? (
+                  <div
+                    role="status"
+                    className="mb-2.5 rounded-[8px] border border-[var(--prog-border)] bg-[var(--prog-soft)] px-3 py-2 text-[12px] text-[var(--prog)]"
+                  >
+                    SMTP email is not configured on the server. Set <code className="font-mono">EMAIL_USER</code> and <code className="font-mono">EMAIL_PASS</code> to enable replies.
+                  </div>
+                ) : null}
                 <textarea
                   id="inline-reply"
                   rows={4}

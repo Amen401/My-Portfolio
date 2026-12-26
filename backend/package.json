@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "migrate": "tsx src/db/migrate.ts",
     "seed": "tsx src/db/seed.ts",
+    "check:email": "tsx src/scripts/checkEmail.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

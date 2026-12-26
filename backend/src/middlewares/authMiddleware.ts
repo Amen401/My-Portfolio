@@ -34,8 +34,10 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   }
 
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET) as AuthPayload;
-    if (!decoded.sub || decoded.role !== 'admin') {
+    const decoded = jwt.verify(token, env.JWT_SECRET, {
+      algorithms: ['HS256'],
+    }) as AuthPayload;
+    if (typeof decoded.sub !== 'string' || !decoded.sub || decoded.role !== 'admin') {
       next(new AppError(401, 'Invalid authentication token.'));
       return;
     }

@@ -134,7 +134,10 @@ export function CustomSelect<T extends string = string>({
 
   useEffect(() => {
     if (!open) return;
-    optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    const el = optionRefs.current[activeIndex];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ block: 'nearest' });
+    }
   }, [activeIndex, open]);
 
   const commit = (index: number) => {

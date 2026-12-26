@@ -23,10 +23,21 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   auth?: boolean;
   skipAuthRedirect?: boolean;
+  timeoutMs?: number;
 }
 
+const DEFAULT_TIMEOUT_MS = 15_000;
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, auth = false, skipAuthRedirect = false, headers, ...rest } = options;
+  const {
+    body,
+    auth = false,
+    skipAuthRedirect = false,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    headers,
+    signal: externalSignal,
+    ...rest
+  } = options;
 
   const requestHeaders = new Headers(headers);
   if (body !== undefined && !requestHeaders.has('Content-Type')) {
@@ -47,11 +58,38 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     requestHeaders.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...rest,
-    headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort();
+    else externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...rest,
+      headers: requestHeaders,
+      signal: controller.signal,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    if (timedOut) {
+      throw new ApiError(408, 'The server took too long to respond. Please try again.');
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
 
   if (response.status === 204) {
     return undefined as T;

@@ -5,7 +5,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useDocumentTitle } from '../../lib/hooks';
 import { BrandMark, Button, inputClass } from '../../components/ui/Primitives';
-import { ThemeToggle } from '../../components/layout/ThemeToggle';
 
 export function Login() {
   useDocumentTitle('Sign In · Admin Workspace');
@@ -54,31 +53,23 @@ export function Login() {
   };
 
   return (
-    <div className="horizon-bg flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      <div className="mx-auto flex w-full max-w-[1160px] items-center justify-between px-5 py-5 sm:px-6">
-        <Link to="/" className="editorial-link">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to public site
-        </Link>
-        <ThemeToggle />
-      </div>
-
-      <div className="flex flex-1 items-center justify-center px-5 pb-20">
-        <div className="panel anim-rise-1 w-full max-w-[420px] p-7 sm:p-8">
+    <div className="horizon-bg flex items-center justify-center px-5 py-14 sm:px-6 sm:py-20">
+      <div className="w-full max-w-[420px] space-y-5">
+        <div className="panel anim-rise-1 p-7 sm:p-8">
           <div className="mb-6">
             <BrandMark name="Admin Workspace" />
             <h1 className="font-display mt-5 text-[24px] font-bold tracking-[-0.03em]">
               Welcome back
             </h1>
             <p className="mt-1.5 text-[13.5px] text-[var(--muted)]">
-              Sign in to manage portfolio content, tech stack, and visitor inquiries.
+              Sign in with your database admin account to manage portfolio content, tech stack, and visitor inquiries.
             </p>
           </div>
 
           {error ? (
             <div
               role="alert"
-              className="mb-5 rounded-[8px] border border-[var(--danger)]/35 bg-[var(--danger-soft)] px-3.5 py-2.5 text-[12.5px] text-[var(--danger)]"
+              className="mb-5 rounded-[8px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3.5 py-2.5 text-[12.5px] text-[var(--danger)]"
             >
               {error}
             </div>
@@ -134,6 +125,17 @@ export function Login() {
               {submitting ? 'Signing in...' : 'Sign in'}
             </Button>
           </form>
+
+          <p className="mt-5 border-t border-[var(--border)] pt-4 text-[11.5px] leading-relaxed text-[var(--subtle)]">
+            Credentials are verified against PostgreSQL <code className="font-mono">profiles</code> and can be changed anytime in Profile &amp; Security after signing in.
+          </p>
+        </div>
+
+        <div className="text-center">
+          <Link to="/" className="editorial-link text-[12.5px]">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to public site
+          </Link>
         </div>
       </div>
     </div>

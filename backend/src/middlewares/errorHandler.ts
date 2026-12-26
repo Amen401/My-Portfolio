@@ -4,6 +4,8 @@ import { AppError } from '../utils/errors.js';
 
 interface PgError extends Error {
   code?: string;
+  type?: string;
+  status?: number;
 }
 
 export function notFoundHandler(_req: Request, _res: Response, next: NextFunction): void {
@@ -24,7 +26,17 @@ export function errorHandler(
     return;
   }
 
-  const pgCode = (err as PgError).code;
+  const typedErr = err as PgError;
+  if (typedErr.type === 'entity.parse.failed' || (err instanceof SyntaxError && 'body' in err)) {
+    res.status(400).json({ error: 'Invalid JSON payload.' });
+    return;
+  }
+  if (typedErr.type === 'entity.too.large' || typedErr.status === 413) {
+    res.status(413).json({ error: 'Request payload is too large.' });
+    return;
+  }
+
+  const pgCode = typedErr.code;
   if (pgCode === '22P02') {
     res.status(400).json({ error: 'Invalid input syntax.' });
     return;

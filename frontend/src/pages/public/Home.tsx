@@ -121,6 +121,7 @@ export function Home() {
               src={safeLogo}
               alt=""
               loading="lazy"
+              decoding="async"
               onError={() => setFailedLogos((prev) => ({ ...prev, [tech.id]: true }))}
               className="h-4.5 w-4.5 object-contain transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
             />

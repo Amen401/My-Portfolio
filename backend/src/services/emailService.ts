@@ -1,22 +1,76 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../config/env.js';
 import { sanitizeEmailHeader } from '../utils/urlValidation.js';
 
-function createTransporter() {
-  if (!env.EMAIL_USER || !env.EMAIL_PASS) {
+const SMTP_TIMEOUTS = {
+  connectionTimeout: 10_000,
+  greetingTimeout: 10_000,
+  socketTimeout: 15_000,
+};
+
+export function isEmailConfigured(): boolean {
+  return Boolean(env.EMAIL_USER && env.EMAIL_PASS);
+}
+
+function getFromAddress(): string {
+  return sanitizeEmailHeader(env.SMTP_FROM || env.EMAIL_USER);
+}
+
+export function createTransporter(): Transporter | null {
+  if (!isEmailConfigured()) {
     return null;
   }
+
+  if (env.SMTP_HOST) {
+    const port = env.SMTP_PORT ?? (env.smtpSecure ? 465 : 587);
+    return nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port,
+      secure: env.smtpSecure,
+      auth: {
+        user: env.EMAIL_USER,
+        pass: env.EMAIL_PASS,
+      },
+      ...SMTP_TIMEOUTS,
+    });
+  }
+
   return nodemailer.createTransport({
     service: 'gmail',
     auth: {
       user: env.EMAIL_USER,
       pass: env.EMAIL_PASS,
     },
+    ...SMTP_TIMEOUTS,
   });
 }
 
-export function isEmailConfigured(): boolean {
-  return Boolean(env.EMAIL_USER && env.EMAIL_PASS);
+/**
+ * Verifies SMTP connectivity and credentials without sending an email or exposing secrets.
+ */
+export async function verifyEmailConnection(): Promise<{
+  configured: boolean;
+  ok: boolean;
+  provider: string;
+  error?: string;
+}> {
+  const provider = env.SMTP_HOST ? `${env.SMTP_HOST}:${env.SMTP_PORT ?? (env.smtpSecure ? 465 : 587)}` : 'gmail';
+  const transporter = createTransporter();
+  if (!transporter) {
+    return { configured: false, ok: false, provider, error: 'EMAIL_USER or EMAIL_PASS is not set.' };
+  }
+
+  try {
+    await transporter.verify();
+    return { configured: true, ok: true, provider };
+  } catch (err) {
+    return {
+      configured: true,
+      ok: false,
+      provider,
+      error: err instanceof Error ? err.message : 'SMTP verification failed.',
+    };
+  }
 }
 
 /**
@@ -36,7 +90,7 @@ export async function sendContactNotification(payload: {
 
   try {
     await transporter.sendMail({
-      from: sanitizeEmailHeader(`Portfolio Contact <${env.EMAIL_USER}>`),
+      from: sanitizeEmailHeader(`Portfolio Contact <${getFromAddress()}>`),
       to: sanitizeEmailHeader(env.EMAIL_USER),
       replyTo: safeReplyTo,
       subject: sanitizeEmailHeader(`New portfolio inquiry from ${safeName}`),
@@ -67,7 +121,7 @@ export async function sendReplyEmail(payload: {
   const safeName = sanitizeEmailHeader(payload.recipientName);
 
   await transporter.sendMail({
-    from: sanitizeEmailHeader(env.EMAIL_USER),
+    from: getFromAddress(),
     to: safeTo,
     subject: sanitizeEmailHeader(`Re: Your inquiry — ${safeName}`),
     text: payload.replyText,

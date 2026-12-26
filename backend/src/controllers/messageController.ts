@@ -3,7 +3,15 @@ import { query } from '../config/db.js';
 import { assertUuid, AppError } from '../utils/errors.js';
 import { escapeLike } from '../utils/escapeLike.js';
 import { mapMessage, type MessageRow } from '../utils/mappers.js';
-import { sendContactNotification, sendReplyEmail } from '../services/emailService.js';
+import {
+  isEmailConfigured,
+  sendContactNotification,
+  sendReplyEmail,
+} from '../services/emailService.js';
+
+export function getEmailStatus(_req: Request, res: Response): void {
+  res.json({ configured: isEmailConfigured() });
+}
 
 export async function listMessages(req: Request, res: Response): Promise<void> {
   const searchRaw = typeof req.query.search === 'string' ? req.query.search.trim() : '';

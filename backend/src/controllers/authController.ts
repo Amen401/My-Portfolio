@@ -6,6 +6,9 @@ import { env } from '../config/env.js';
 import { AppError } from '../utils/errors.js';
 import type { ProfileRow } from '../utils/mappers.js';
 
+// Precomputed dummy bcrypt hash used when a username is not found so response timing stays comparable
+const DUMMY_PASSWORD_HASH = '$2b$10$CwTycUXWue0Thq9StjUM0uJ8u1E2j1W6e4yT1hO0rG7z5sQ5jP6eO';
+
 export async function login(req: Request, res: Response): Promise<void> {
   const { username, password } = req.body as { username: string; password: string };
 
@@ -15,19 +18,15 @@ export async function login(req: Request, res: Response): Promise<void> {
   );
 
   const admin = rows[0];
-  if (!admin) {
-    throw new AppError(401, 'Invalid username or password.');
-  }
-
-  const matches = await bcrypt.compare(password, admin.password_hash);
-  if (!matches) {
+  const matches = await bcrypt.compare(password, admin ? admin.password_hash : DUMMY_PASSWORD_HASH);
+  if (!admin || !matches) {
     throw new AppError(401, 'Invalid username or password.');
   }
 
   const token = jwt.sign(
     { sub: admin.id, username: admin.username, role: 'admin' },
     env.JWT_SECRET,
-    { expiresIn: '2h' },
+    { algorithm: 'HS256', expiresIn: '2h' },
   );
 
   res.status(200).json({

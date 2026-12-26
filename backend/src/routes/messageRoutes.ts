@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createMessage,
   deleteMessage,
+  getEmailStatus,
   listMessages,
   markMessageRead,
   replyToMessage,
@@ -15,6 +16,7 @@ import { createMessageSchema, replyMessageSchema } from '../schemas/index.js';
 const router = Router();
 
 router.post('/', contactLimiter, validateBody(createMessageSchema), createMessage);
+router.get('/email-status', requireAuth, getEmailStatus);
 router.get('/', requireAuth, listMessages);
 router.put('/:id/read', requireAuth, markMessageRead);
 router.put('/:id/ignore', requireAuth, toggleMessageIgnore);

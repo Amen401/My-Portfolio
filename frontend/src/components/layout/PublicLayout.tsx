@@ -26,7 +26,10 @@ export function PublicLayout() {
 
   useEffect(() => {
     setDrawerOpen(false);
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [location.pathname, location.hash]);
 
   const ownerName = profile?.fullName || 'Portfolio';
   const adminHref = isAuthenticated ? '/admin/dashboard' : '/admin/login';
@@ -103,7 +106,12 @@ export function PublicLayout() {
           <div className="flex items-center gap-2">
             <Link
               to={adminHref}
-              className="hidden h-8 items-center rounded-[8px] px-3 text-[12.5px] font-medium text-[var(--muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] md:inline-flex"
+              aria-current={location.pathname === '/admin/login' ? 'page' : undefined}
+              className={`hidden h-8 items-center rounded-[8px] px-3 text-[12.5px] font-medium transition-colors md:inline-flex ${
+                location.pathname === '/admin/login'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)]'
+              }`}
             >
               {adminLabel}
             </Link>
