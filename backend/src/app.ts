@@ -7,6 +7,25 @@ import { apiLimiter } from './middlewares/rateLimiters.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { AppError } from './utils/errors.js';
 
+type HelmetFactory = (options?: Readonly<helmetNs.HelmetOptions>) => express.RequestHandler;
+
+/**
+ * Resolves Helmet's callable middleware factory across Node ESM, CommonJS, and
+ * Vercel's @vercel/node TypeScript compiler (where default export typing can
+ * degrade to a non-callable namespace object).
+ */
+function resolveHelmet(): HelmetFactory {
+  const candidate = helmetNs as unknown;
+  if (typeof candidate === 'function') {
+    return candidate as HelmetFactory;
+  }
+  const mod = candidate as { default?: unknown };
+  if (typeof mod.default === 'function') {
+    return mod.default as HelmetFactory;
+  }
+  throw new TypeError('Unable to resolve callable helmet middleware export.');
+}
+
 export function createApp() {
   const app = express();
 
@@ -15,9 +34,7 @@ export function createApp() {
     app.set('trust proxy', env.trustProxy);
   }
 
-  const helmet = (
-    typeof helmetNs === 'function' ? helmetNs : helmetNs.default
-  ) as typeof helmetNs.default;
+  const helmet = resolveHelmet();
 
   app.use(
     helmet({
