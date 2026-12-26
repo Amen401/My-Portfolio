@@ -24,6 +24,7 @@ const { mockSendMail, mockVerify, mockCreateTransport, mockEnv } = vi.hoisted(()
 });
 
 vi.mock('nodemailer', () => ({
+  createTransport: (opts: unknown) => mockCreateTransport(opts),
   default: { createTransport: (opts: unknown) => mockCreateTransport(opts) },
 }));
 

@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import { hash } from 'bcryptjs';
 import { pool, closePool } from '../config/db.js';
 import { env } from '../config/env.js';
 
@@ -31,7 +31,7 @@ async function seed() {
         if (force) {
           await client.query('DELETE FROM profiles');
         }
-        const passwordHash = await bcrypt.hash(adminPassword, 12);
+        const passwordHash = await hash(adminPassword, 12);
         await client.query(
           `INSERT INTO profiles
              (full_name, profession, description, bio, profile_pic, cv_url, contact_email,
