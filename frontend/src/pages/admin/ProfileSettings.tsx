@@ -212,7 +212,7 @@ export function ProfileSettings() {
   };
 
   const previewAvatar = getSafeAssetUrl(profilePic);
-  const previewCv = getSafeHttpUrl(cvUrl);
+  const previewCv = getSafeAssetUrl(cvUrl);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -329,8 +329,8 @@ export function ProfileSettings() {
                 <input id="prof-pic" type="text" value={profilePic} onChange={(e) => setProfilePic(e.target.value)} placeholder="/media/portrait.jpg or https://..." className={inputClass} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="prof-cv" className="text-[12px] font-medium text-[var(--muted)]">Resume / CV URL</label>
-                <input id="prof-cv" type="url" value={cvUrl} onChange={(e) => setCvUrl(e.target.value)} placeholder="https://..." className={inputClass} />
+                <label htmlFor="prof-cv" className="text-[12px] font-medium text-[var(--muted)]">Resume / CV URL or /path</label>
+                <input id="prof-cv" type="text" value={cvUrl} onChange={(e) => setCvUrl(e.target.value)} placeholder="/Pawlos-Gelgelo-Resume.pdf or https://..." className={inputClass} />
               </div>
             </div>
             <div className="flex justify-end border-t border-[var(--border)] pt-4">

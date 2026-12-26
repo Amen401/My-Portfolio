@@ -74,7 +74,7 @@ export function Home() {
     el.scrollBy({ left: direction === 'next' ? 320 : -320, behavior: 'smooth' });
   };
 
-  const cvHref = getSafeHttpUrl(profile?.cvUrl);
+  const cvHref = getSafeAssetUrl(profile?.cvUrl);
   const avatarSrc = getSafeAssetUrl(profile?.profilePic);
   const publicEmail = getSafeMailto(profile?.contactEmail);
 

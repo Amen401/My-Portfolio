@@ -203,10 +203,23 @@ describe('REST API contracts & security', () => {
         yearsOfExperience: '5+',
         address: 'Addis Ababa',
         profilePic: '/media/portrait.jpg',
-        cvUrl: 'https://example.com/cv.pdf',
+        cvUrl: '/Pawlos-Gelgelo-Resume.pdf',
       });
     expect(idRes.status).toBe(200);
     expect(idRes.body.fullName).toBe('New Name');
+
+    const badCv = await request(app)
+      .put('/api/profile/identity')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        fullName: 'New Name',
+        profession: 'Principal Engineer',
+        yearsOfExperience: '5+',
+        address: 'Addis Ababa',
+        profilePic: '/media/portrait.jpg',
+        cvUrl: '../secret.pdf',
+      });
+    expect(badCv.status).toBe(400);
 
     mockQuery.mockResolvedValueOnce({ rows: [makeProfileRow({ username: 'owner@example.com', bio: 'Updated bio' })] });
     const narRes = await request(app)

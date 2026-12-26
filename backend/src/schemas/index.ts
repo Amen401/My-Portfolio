@@ -64,7 +64,7 @@ export const profileIdentitySchema = z.object({
   yearsOfExperience: optionalText(20),
   address: optionalText(255),
   profilePic: optionalAssetUrl,
-  cvUrl: optionalHttpUrl,
+  cvUrl: optionalAssetUrl,
 });
 
 export const profileNarrativesSchema = z.object({
