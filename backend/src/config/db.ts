@@ -1,7 +1,5 @@
-import pg from 'pg';
+import { Pool, type QueryResult, type QueryResultRow } from 'pg';
 import { env } from './env.js';
-
-const { Pool } = pg;
 
 function needsSsl(connectionString: string): boolean {
   try {
@@ -33,10 +31,10 @@ pool.on('error', (err) => {
   console.error('Unexpected PostgreSQL pool error on idle client:', err.message);
 });
 
-export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
+export async function query<T extends QueryResultRow = QueryResultRow>(
   text: string,
   values?: unknown[],
-): Promise<pg.QueryResult<T>> {
+): Promise<QueryResult<T>> {
   return pool.query<T>(text, values);
 }
 

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import bcrypt from 'bcryptjs';
+import { compare, hash } from 'bcryptjs';
 import { query } from '../config/db.js';
 import { AppError } from '../utils/errors.js';
 import {
@@ -126,13 +126,13 @@ export async function updateCredentials(req: Request, res: Response): Promise<vo
     throw new AppError(404, 'Admin profile not found.');
   }
 
-  const validPassword = await bcrypt.compare(currentPassword, existing.password_hash);
+  const validPassword = await compare(currentPassword, existing.password_hash);
   if (!validPassword) {
     throw new AppError(401, 'Current password is incorrect.');
   }
 
   const nextHash = newPassword
-    ? await bcrypt.hash(newPassword, 12)
+    ? await hash(newPassword, 12)
     : existing.password_hash;
 
   const { rows } = await query<Omit<ProfileRow, 'password_hash'>>(

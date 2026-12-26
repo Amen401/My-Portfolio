@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/errors.js';
+import { verifyToken } from '../utils/jwt.js';
 
 export interface AuthPayload {
   sub: string;
@@ -34,7 +34,7 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   }
 
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET, {
+    const decoded = verifyToken(token, env.JWT_SECRET, {
       algorithms: ['HS256'],
     }) as AuthPayload;
     if (typeof decoded.sub !== 'string' || !decoded.sub || decoded.role !== 'admin') {

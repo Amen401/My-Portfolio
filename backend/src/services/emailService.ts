@@ -1,4 +1,4 @@
-import nodemailer, { type Transporter } from 'nodemailer';
+import { createTransport, type Transporter } from 'nodemailer';
 import { env } from '../config/env.js';
 import { sanitizeEmailHeader } from '../utils/urlValidation.js';
 
@@ -23,7 +23,7 @@ export function createTransporter(): Transporter | null {
 
   if (env.SMTP_HOST) {
     const port = env.SMTP_PORT ?? (env.smtpSecure ? 465 : 587);
-    return nodemailer.createTransport({
+    return createTransport({
       host: env.SMTP_HOST,
       port,
       secure: env.smtpSecure,
@@ -35,7 +35,7 @@ export function createTransporter(): Transporter | null {
     });
   }
 
-  return nodemailer.createTransport({
+  return createTransport({
     service: 'gmail',
     auth: {
       user: env.EMAIL_USER,
