@@ -104,10 +104,10 @@ export function ProjectDetails() {
           </span>
         </div>
 
-        <h1 className="font-display max-w-4xl text-[clamp(2rem,4.5vw,3.35rem)] font-bold leading-[1.06] tracking-[-0.04em] text-[var(--text)]">
+        <h1 className="font-display w-full text-[clamp(2rem,4.5vw,3.35rem)] font-bold leading-[1.06] tracking-[-0.04em] text-[var(--text)]">
           {project.title}
         </h1>
-        <p className="mt-4 max-w-[65ch] text-[15.5px] leading-[1.65] text-[var(--muted)]">
+        <p className="mt-4 w-full text-[15.5px] leading-[1.65] text-[var(--muted)]">
           {project.description}
         </p>
 
@@ -209,7 +209,7 @@ export function ProjectDetails() {
             </div>
           </nav>
 
-          <div className="max-w-[65ch] space-y-12">
+          <div className="w-full min-w-0 space-y-12">
             {project.problem ? (
               <section id="problem" className="scroll-mt-24">
                 <span className="eyebrow">01 · Context</span>
