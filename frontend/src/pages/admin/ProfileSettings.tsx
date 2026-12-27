@@ -236,23 +236,23 @@ export function ProfileSettings() {
 
   const isDirty = Boolean(
     savedSnapshot &&
-      (fullName !== savedSnapshot.fullName ||
-        profession !== savedSnapshot.profession ||
-        yearsOfExperience !== savedSnapshot.yearsOfExperience ||
-        address !== savedSnapshot.address ||
-        profilePic !== savedSnapshot.profilePic ||
-        cvUrl !== savedSnapshot.cvUrl ||
-        description !== savedSnapshot.description ||
-        bio !== savedSnapshot.bio ||
-        contactEmail !== savedSnapshot.contactEmail ||
-        phone !== savedSnapshot.phone ||
-        github !== savedSnapshot.github ||
-        linkedin !== savedSnapshot.linkedin ||
-        telegram !== savedSnapshot.telegram ||
-        website !== savedSnapshot.website ||
-        username !== savedSnapshot.username ||
-        Boolean(newPassword) ||
-        Boolean(confirmPassword)),
+    (fullName !== savedSnapshot.fullName ||
+      profession !== savedSnapshot.profession ||
+      yearsOfExperience !== savedSnapshot.yearsOfExperience ||
+      address !== savedSnapshot.address ||
+      profilePic !== savedSnapshot.profilePic ||
+      cvUrl !== savedSnapshot.cvUrl ||
+      description !== savedSnapshot.description ||
+      bio !== savedSnapshot.bio ||
+      contactEmail !== savedSnapshot.contactEmail ||
+      phone !== savedSnapshot.phone ||
+      github !== savedSnapshot.github ||
+      linkedin !== savedSnapshot.linkedin ||
+      telegram !== savedSnapshot.telegram ||
+      website !== savedSnapshot.website ||
+      username !== savedSnapshot.username ||
+      Boolean(newPassword) ||
+      Boolean(confirmPassword)),
   );
   const previewSocials = [
     getSafeHttpUrl(github) ? { label: 'GitHub', href: getSafeHttpUrl(github)!, icon: <GitHubIcon className="h-3.5 w-3.5" /> } : null,
@@ -278,11 +278,10 @@ export function ProfileSettings() {
               type="button"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-[7px] px-3.5 text-[12.5px] font-medium transition-colors ${
-                tab === id
-                  ? 'text-[var(--accent)]'
-                  : 'text-[var(--muted)] hover:text-[var(--text)]'
-              }`}
+              className={`relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-[7px] px-3.5 text-[12.5px] font-medium transition-colors ${tab === id
+                ? 'text-[var(--accent)]'
+                : 'text-[var(--muted)] hover:text-[var(--text)]'
+                }`}
             >
               {tab === id ? (
                 <motion.span
@@ -330,7 +329,7 @@ export function ProfileSettings() {
               </div>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="prof-cv" className="text-[12px] font-medium text-[var(--muted)]">Resume / CV URL or /path</label>
-                <input id="prof-cv" type="text" value={cvUrl} onChange={(e) => setCvUrl(e.target.value)} placeholder="/Pawlos-Gelgelo-Resume.pdf or https://..." className={inputClass} />
+                <input id="prof-cv" type="text" value={cvUrl} onChange={(e) => setCvUrl(e.target.value)} placeholder="/Pawlos_Gelgelo_Resume.pdf or https://..." className={inputClass} />
               </div>
             </div>
             <div className="flex justify-end border-t border-[var(--border)] pt-4">
@@ -480,11 +479,10 @@ export function ProfileSettings() {
         <div className="flex items-center justify-between">
           <span className="eyebrow">Live Preview</span>
           <span
-            className={`rounded-full border px-2 py-0.5 font-mono text-[10px] ${
-              isDirty
-                ? 'border-[var(--prog-border)] bg-[var(--prog-soft)] text-[var(--prog)]'
-                : 'border-[var(--done-border)] bg-[var(--done-soft)] text-[var(--done)]'
-            }`}
+            className={`rounded-full border px-2 py-0.5 font-mono text-[10px] ${isDirty
+              ? 'border-[var(--prog-border)] bg-[var(--prog-soft)] text-[var(--prog)]'
+              : 'border-[var(--done-border)] bg-[var(--done-soft)] text-[var(--done)]'
+              }`}
           >
             {isDirty ? 'unsaved changes' : 'synced'}
           </span>

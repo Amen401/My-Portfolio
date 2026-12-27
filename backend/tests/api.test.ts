@@ -203,7 +203,7 @@ describe('REST API contracts & security', () => {
         yearsOfExperience: '5+',
         address: 'Addis Ababa',
         profilePic: '/media/portrait.jpg',
-        cvUrl: '/Pawlos-Gelgelo-Resume.pdf',
+        cvUrl: '/Pawlos_Gelgelo_Resume.pdf',
       });
     expect(idRes.status).toBe(200);
     expect(idRes.body.fullName).toBe('New Name');
