@@ -145,7 +145,7 @@ export function Home() {
         {profileError && !profile ? (
           <ErrorState message={profileError} onRetry={handleRetry} />
         ) : (
-          <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(270px,0.7fr)] lg:gap-12">
+          <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
             <div>
               <div className="anim-rise-1 mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted)] shadow-[var(--shadow-card)] backdrop-blur-md">
                 <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -162,19 +162,20 @@ export function Home() {
                 <div className="space-y-3">
                   <SkeletonBlock className="h-12 w-4/5" />
                   <SkeletonBlock className="h-12 w-2/3" />
-                  <SkeletonBlock className="mt-4 h-4 w-full max-w-lg" />
+                  <SkeletonBlock className="mt-4 h-4 w-full" />
+                  <SkeletonBlock className="h-4 w-11/12" />
                 </div>
               ) : (
                 <>
                   <h1 className="anim-rise-2 font-display text-[clamp(2.2rem,4.5vw,3.45rem)] font-bold leading-[1.04] tracking-[-0.04em] text-[var(--text)]">
                     {profile?.profession || 'Software Engineer'}
                   </h1>
-                  <p className="anim-rise-3 mt-4 max-w-[54ch] text-[15px] leading-[1.65] text-[var(--muted)]">
+                  <p className="anim-rise-3 mt-4 w-full text-[15px] leading-[1.68] text-[var(--muted)]">
                     {profile?.description ||
                       'Designing and engineering resilient web applications with clean architecture, thoughtful interaction, and enduring clarity.'}
                   </p>
                   {profile?.bio ? (
-                    <p className="anim-rise-3 mt-2.5 max-w-[54ch] text-[13px] leading-relaxed text-[var(--subtle)]">
+                    <p className="anim-rise-3 mt-3 w-full text-[13.5px] leading-[1.68] text-[var(--subtle)]">
                       {profile.bio}
                     </p>
                   ) : null}
